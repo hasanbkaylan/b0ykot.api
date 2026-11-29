@@ -1051,7 +1051,7 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
       </svg>
-      <input id="search-input" type="text" placeholder="Marka ara (örn. Nestlé, Çaykur, Şölen)..." autocomplete="off" />
+      <input id="search-input" type="text" placeholder="Marka veya ürün ara (örn. Osmanoğlu Damak Tadı)..." autocomplete="off" />
       <button id="clear-btn" class="clear-btn" type="button" aria-label="Temizle">✕</button>
     </div>
 
@@ -1234,6 +1234,20 @@
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]/g, "");
 
+    const findBrand = (text) => {
+      const fullKey = normalize(text);
+      if (fullKey && lookupMap[fullKey]) return lookupMap[fullKey];
+
+      const words = text.trim().split(/[\s\-/,().]+/).filter(Boolean);
+      for (let i = 0; i < words.length; i++) {
+        for (let len = words.length - i; len >= 1; len--) {
+          const phraseKey = normalize(words.slice(i, i + len).join(" "));
+          if (phraseKey && lookupMap[phraseKey]) return lookupMap[phraseKey];
+        }
+      }
+      return null;
+    };
+
     const deterministicCompare = (a, b) => {
       const aNorm = normalize(a);
       const bNorm = normalize(b);
@@ -1338,7 +1352,6 @@
           localStorage.setItem(CACHE_LOOKUP_KEY, JSON.stringify(lookupData));
         } catch {}
       } catch {
-        // Fallback: meta.json yoksa doğrudan all.json ve lookup.json çek
         fetch(`./v1/all.json?t=${Date.now()}`, { cache: "no-store" })
           .then((r) => r.json())
           .then((all) => {
@@ -1453,14 +1466,24 @@
           });
       }
 
-      currentFilteredList = list;
-
       const labelMap = {
         boykot: "Boykot Listesi",
         boykot_degil: "Boykot Değil Listesi",
         all: "Tüm Markalar"
       };
       resultsLabel.textContent = q ? `"${raw}" için sonuçlar` : (labelMap[activeFilter] || "Sonuçlar");
+
+      if (list.length === 0 && q) {
+        const matched = findBrand(raw);
+        if (matched && (!activeFilter || activeFilter === "all" || matched.status === activeFilter)) {
+          currentFilteredList = [[normalize(matched.name), matched]];
+          resultsCount.textContent = "1 eşleşme (ilk kelime öncelikli)";
+          appendResultBatch();
+          return;
+        }
+      }
+
+      currentFilteredList = list;
       resultsCount.textContent = `${list.length} marka`;
 
       if (list.length === 0) {
