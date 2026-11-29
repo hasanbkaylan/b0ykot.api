@@ -3,7 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>b0ykot.api — Açık Kaynak Boykot API</title>
+  <title>b0ykot.api — Boykot Markaları Arama &amp; Açık Kaynak API</title>
+  <meta name="description" content="Türkiye'deki boykot markaları ve boykot olmayan yerli alternatif markaları anında arayın. Geliştiriciler için ücretsiz, limitsiz açık kaynak JSON ve TXT boykot API'si." />
+  <meta name="keywords" content="boykot markaları, boykot listesi, boykot olmayan markalar, boykot api, boykot ürünleri, alternatif markalar, filistin boykot" />
+  <meta name="author" content="Hasan Berat Kaylan" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://hasanbkaylan.github.io/b0ykot.api/" />
+  <meta name="theme-color" content="#3056d3" />
+
+  <!-- Google Search Console doğrulama kodunu aldığında hemen altına yapıştırabilirsin -->
+  <meta name="google-site-verification" content="HkqsP8d3DP9Ny5g6cbock4MMongTcTJwxyIrWewdXJ0" />
+  <!-- Favicon (b0 squircle) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%233056d3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%23ffffff'%3Eb0%3C/text%3E%3C/svg%3E" />
+
+  <!-- Open Graph / Sosyal Medya Önizlemesi -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:site_name" content="b0ykot.api" />
+  <meta property="og:title" content="b0ykot.api — Boykot Markaları Arama &amp; Açık Kaynak API" />
+  <meta property="og:description" content="Boykot markalarını ve boykot olmayan alternatifleri anında sorgulayın. Ücretsiz açık kaynak JSON/TXT API." />
+  <meta property="og:url" content="https://hasanbkaylan.github.io/b0ykot.api/" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="b0ykot.api — Boykot Markaları Arama &amp; Açık Kaynak API" />
+  <meta name="twitter:description" content="Boykot markalarını ve boykot olmayan alternatifleri anında sorgulayın. Ücretsiz açık kaynak JSON/TXT API." />
+
+  <!-- Google Yapısal Veri (Schema.org) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "b0ykot.api",
+      "url": "https://hasanbkaylan.github.io/b0ykot.api/",
+      "description": "Türkiye'deki boykot markaları ve alternatif markalar için arama aracı ve açık kaynak JSON/TXT API.",
+      "inLanguage": "tr-TR",
+      "author": {
+        "@type": "Person",
+        "name": "Hasan Berat Kaylan",
+        "url": "https://github.com/hasanbkaylan"
+      }
+    }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&family=Kode+Mono:wght,ROND@400..700,0..100&display=swap" rel="stylesheet" />
@@ -1032,7 +1074,7 @@
         <path d="M100 10c19 0 32 18 48 28s35 6 42 24 0 36 0 56 7 38-6 52-32 10-50 18-28 22-48 16-32-24-48-34-34-10-38-28 8-34 8-54-12-36 2-50 34-8 50-18S81 10 100 10z"/>
       </svg>
       <h1 class="hero-headline">Açık kaynak boykot & alternatif marka API'si</h1>
-      <p class="hero-sub">Uygulamalar, tarayıcı eklentileri ve market tarayıcıları için limitsiz, API anahtarsız JSON/TXT veri kaynağı.</p>
+      <p class="hero-sub">Boykot markalarını ve boykot olmayan alternatif markaları anında arayın. Uygulamalar ve tarayıcı eklentileri için limitsiz, API anahtarsız JSON/TXT veri kaynağı.</p>
       <div class="filter-chips">
         <button class="stat-chip chip-boykot" type="button" data-filter="boykot">
           Boykot: <span id="count-boykot">...</span>
