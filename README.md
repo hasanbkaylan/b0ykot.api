@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="b0ykot.api" width="100%" />
 
-<br/><br/>
+<br/>
 
 <p align="center">
   <a href="https://hasanbkaylan.github.io/b0ykot.api/">
@@ -29,7 +29,7 @@
 - **Canlı Arama & Geçmiş:** [hasanbkaylan.github.io/b0ykot.api](https://hasanbkaylan.github.io/b0ykot.api/) üzerinden anında marka arayabilir, **Geçmiş** butonundan tarih tarih eklenen/çıkarılan markaları inceleyebilirsiniz.
 - **Akıllı Sürüm Kontrolü (`/v1/meta.json`):** Uygulamalar açılışta yalnızca ~180 baytlık `meta.json` dosyasını kontrol eder; `hash` değişmemişse tüm listeyi tekrar indirmez.
 - **Sıfır Kurulum & CORS Dostu:** API anahtarı (API Key) ve rate limit olmadan tarayıcıdan, mobil uygulamadan veya backend'den doğrudan çekilebilir.
-- **Akıllı Yazım Eşleştirme:** Market sitelerindeki `Nestlé` / `Nestle`, `Burger King` / `Burger-King`, `Çaykur` / `Caykur` farklarını otomatik yakalar.
+- **Hatasız Öncelikli Eşleştirme:** `Nestlé`/`Nestle` gibi yazım farklarını yakalar ve `"Osmanoğlu Damak Tadı"` gibi çok kelimeli ürün adlarında **ilk kelime önceliği** ile yanlış eşleşmeyi önler.
 
 ---
 
@@ -63,10 +63,10 @@
 <br/>
 
 > [!TIP]
-> Kendi uygulamanıza (Flutter, React, Next.js, Kotlin, Swift, Python, Chrome Eklentisi vb.) **b0ykot.api** desteğini eklemek veya mevcut entegrasyonu akıllı `/v1/meta.json` sürüm kontrolüne güncellemek için aşağıdaki promptu kopyalayıp yapay zeka asistanınıza (ChatGPT, Claude, Gemini, Cursor vb.) yapıştırın.
+> Kendi uygulamanıza (Flutter, React, Next.js, Kotlin, Swift, Python, Chrome Eklentisi vb.) **b0ykot.api** desteğini eklemek veya mevcut entegrasyonu güncellemek için aşağıdaki promptu kopyalayıp yapay zeka asistanınıza (ChatGPT, Claude, Gemini, Cursor vb.) yapıştırın.
 
 ```text
-Projeme "b0ykot.api" açık kaynak boykot marka listesi API'sini entegre et (veya mevcut entegrasyonu aşağıdaki yeni sürüm kontrolü yapısına güncelle):
+Projeme "b0ykot.api" açık kaynak boykot marka listesi API'sini entegre et (veya mevcut entegrasyonu aşağıdaki yeni sürüm kontrolü ve öncelikli eşleştirme kurallarına göre güncelle):
 
 1. Veri Kaynakları (CORS açık, API Key gerektirmez):
    - Sürüm / Manifest (~180 bayt): https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json
@@ -99,13 +99,27 @@ Projeme "b0ykot.api" açık kaynak boykot marka listesi API'sini entegre et (vey
    - Başarılı indirmeden sonra yeni lookup verisini ve meta.hash değerini yerel depolamaya (localStorage / SharedPreferences / SQLite / AsyncStorage) kaydet.
    - Çevrimdışı durumda veya ağ hatasında yerel önbellekteki son veriyle çalışmaya devam et.
 
-4. Marka Eşleştirme (Normalizasyon) Kuralı:
-   Marka adını sorgulamadan önce şu adımlarla normalize et:
+4. Normalizasyon Kuralı:
+   Marka/ürün adını karşılaştırmadan önce şu adımlarla normalize et:
    - Türkçe/aksanlı karakterleri dönüştür: ç->c, ğ->g, ı->i, İ->i, I->i, ö->o, ş->s, ü->u, é->e
    - Küçük harfe çevir, Unicode NFKD ile kalan aksanları temizle
    - Harf ve rakam dışındaki tüm karakterleri (boşluk, tire, kesme işareti vb.) sil: [^a-z0-9]
    - Örnek: "Burger King" -> "burgerking", "NESTLÉ" -> "nestle", "Domino’s" -> "dominos"
-   - Ardından lookup[normalizedKey] ile anında sorgula.
+
+5. Hatalı Eşleşmeyi Önleyen İlk-Kelime Öncelikli Arama Kuralı (ÇOK ÖNEMLİ):
+   Ürün veya marka adında birden fazla kelime varsa ASLA tüm alt kelimeleri kontrol edip "içinde boykot geçiyor" diye yanlış eşleştirme yapma!
+   Örneğin "Osmanoğlu Damak Tadı" ifadesinde "Osmanoğlu" boykot değil, "Damak" boykottur; burada ilk kelime ("Osmanoğlu") eşleştiği için sonuç "boykot_degil" olmalı, sonraki "Damak" kelimesi dikkate alınmamalıdır.
+   Uygulanacak kesin algoritma (findBrand):
+   a) Önce tam eşleşmeye bak: lookup[normalize(text)] varsa hemen döndür.
+   b) Yoksa metni ayırıcılardan (boşluk, tire, eğik çizgi, virgül, nokta, parantez: /[\s\-/,().]+/) kelimelere böl.
+   c) Dış döngü i = 0'dan (ilk kelimeden) son kelimeye; iç döngü ise o konumdan başlayan en uzun kelime öbeğinden (words.length - i) tek kelimeye (1) doğru azalarak ilerlesin:
+      - phraseKey = normalize(words.slice(i, i + len).join(" "))
+      - lookup[phraseKey] bulunduğu ANDA hemen o sonucu döndür ve döngüyü bitir!
+   d) Böylece:
+      - "Osmanoğlu Damak Tadı" -> i=0'da "osmanoglu" bulunur ve döngü biter (Damak'a hiç bakılmaz).
+      - "Burger King Menü" -> i=0, len=2'de "burgerking" bulunur (çok kelimeli marka korunur).
+      - "Kurukahveci Mehmet Efendi 100g" -> i=0, len=3'te "kurukahvecimehmetefendi" bulunur.
+      - Yalnızca ilk kelimede hiçbir sonuç çıkmazsa i=1, 2... şeklinde sonraki kelimelere geçilir.
 ```
 
 </details>
@@ -135,7 +149,22 @@ const normalize = (text) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
 
-// 1. Önce sadece 180 baytlık meta.json ile sürüm kontrolü yap
+// İlk kelime öncelikli marka eşleştirme
+const findBrand = (text, lookup) => {
+  const fullKey = normalize(text);
+  if (fullKey && lookup[fullKey]) return lookup[fullKey];
+
+  const words = text.trim().split(/[\s\-/,().]+/).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    for (let len = words.length - i; len >= 1; len--) {
+      const phraseKey = normalize(words.slice(i, i + len).join(" "));
+      if (phraseKey && lookup[phraseKey]) return lookup[phraseKey];
+    }
+  }
+  return null;
+};
+
+// 1. Önce sadece ~180 baytlık meta.json ile sürüm kontrolü yap
 const metaRes = await fetch(`https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json?t=${Date.now()}`, {
   cache: "no-store"
 });
@@ -150,8 +179,8 @@ if (!lookup || localStorage.getItem("b0ykot_hash") !== meta.hash) {
   localStorage.setItem("b0ykot_lookup", JSON.stringify(lookup));
 }
 
-console.log(lookup[normalize("NESTLÉ")]);
-// { name: "Nestlé", status: "boykot" }
+console.log(findBrand("Osmanoğlu Damak Tadı", lookup));
+// { name: "Osmanoğlu", status: "boykot_degil" }  (Damak'a düşmez!)
 ```
 
 <p>
@@ -175,6 +204,19 @@ def normalize(text: str) -> str:
     text = "".join(c for c in text if not unicodedata.combining(c))
     return re.sub(r"[^a-z0-9]", "", text)
 
+def find_brand(text: str, lookup: dict):
+    full_key = normalize(text)
+    if full_key and full_key in lookup:
+        return lookup[full_key]
+
+    words = [w for w in re.split(r"[\s\-/,().]+", text.strip()) if w]
+    for i in range(len(words)):
+        for length in range(len(words) - i, 0, -1):
+            phrase_key = normalize(" ".join(words[i : i + length]))
+            if phrase_key and phrase_key in lookup:
+                return lookup[phrase_key]
+    return None
+
 meta = requests.get(
     f"https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json?t={int(time.time())}",
     headers={"Cache-Control": "no-cache"},
@@ -184,8 +226,8 @@ lookup = requests.get(
     f"https://hasanbkaylan.github.io/b0ykot.api/v1/lookup.json?v={meta['hash']}"
 ).json()
 
-print(lookup.get(normalize("Çaykur")))
-# {'name': 'Çaykur', 'status': 'boykot_degil'}
+print(find_brand("Osmanoğlu Damak Tadı", lookup))
+# {'name': 'Osmanoğlu', 'status': 'boykot_degil'}
 ```
 
 </details>
