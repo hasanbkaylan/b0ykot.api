@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -153,14 +154,12 @@ def resolve_author(
     """Commit veya PR sahibinin kullanıcı adı ve avatar URL'sini bulur."""
     candidates = [(commit_hash, author_name, author_email, body)]
 
-    # Merge commit ise PR'ın asıl commit'ini (^2) önceliklendir
     if subject.startswith("Merge pull request #"):
         pr_meta = get_commit_meta(f"{commit_hash}^2")
         if pr_meta:
             candidates.insert(0, pr_meta)
 
     for c_hash, c_name, c_email, c_body in candidates:
-        # 1. Commit gövdesinde "Öneren: @kullanici" veya "Co-authored-by:" var mı?
         m_oneren = re.search(r"Öneren:\s*@([A-Za-z0-9-]+)", c_body)
         if m_oneren:
             login = m_oneren.group(1)
@@ -179,7 +178,6 @@ def resolve_author(
                 "avatar_url": f"https://github.com/{login}.png?size=64",
             }
 
-        # 2. GitHub API eşleşmesi
         gh = gh_authors.get(c_hash)
         if gh and "github-actions" not in gh["login"].lower():
             return {
@@ -188,7 +186,6 @@ def resolve_author(
                 "avatar_url": gh["avatar_url"],
             }
 
-        # 3. GitHub noreply e-postasından çıkar
         m_noreply = re.match(r"^(?:\d+\+)?([A-Za-z0-9-]+)@users\.noreply\.github\.com$", c_email.strip(), re.IGNORECASE)
         if m_noreply and "github-actions" not in m_noreply.group(1).lower():
             login = m_noreply.group(1)
@@ -198,7 +195,6 @@ def resolve_author(
                 "avatar_url": f"https://github.com/{login}.png?size=64",
             }
 
-    # 4. Merge commit başlığından ("from kullanici/branch") çıkar
     m_merge = re.search(r"from\s+([A-Za-z0-9-]+)/", subject)
     if m_merge and "github-actions" not in m_merge.group(1).lower():
         login = m_merge.group(1)
@@ -208,7 +204,6 @@ def resolve_author(
             "avatar_url": f"https://github.com/{login}.png?size=64",
         }
 
-    # 5. Varsayılan repo sahibi (yerel/bilinmeyen commitler için)
     fallback_login = "hasanbkaylan"
     clean_name = author_name if author_name and "github-actions" not in author_name.lower() else fallback_login
     return {
@@ -341,14 +336,39 @@ def main():
     with open("dist/v1/boykotdegil.json", "w", encoding="utf-8") as f:
         json.dump(degil_list, f, ensure_ascii=False, indent=2)
 
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_utc = datetime.now(timezone.utc)
+    now_iso = now_utc.isoformat()
+    data_version = now_utc.strftime("%Y.%m.%d.%H%M")
 
-    # 3. Birleşik JSON
-    all_data = {
+    # Liste içeriğinin SHA-256 özeti (tek marka değişse bile değişir)
+    canonical_payload = "\n".join(boykot_list) + "\n---\n" + "\n".join(degil_list)
+    data_hash = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()[:16]
+
+    # 3. Manifest / Sürüm dosyası (meta.json)
+    meta_data = {
+        "schema_version": 1,
+        "data_version": data_version,
+        "hash": data_hash,
         "updated_at": now_iso,
         "counts": {
             "boykot": len(boykot_list),
             "boykot_degil": len(degil_list),
+            "total": len(boykot_list) + len(degil_list),
+        },
+    }
+    with open("dist/v1/meta.json", "w", encoding="utf-8") as f:
+        json.dump(meta_data, f, ensure_ascii=False, indent=2)
+
+    # 4. Birleşik JSON
+    all_data = {
+        "schema_version": 1,
+        "data_version": data_version,
+        "hash": data_hash,
+        "updated_at": now_iso,
+        "counts": {
+            "boykot": len(boykot_list),
+            "boykot_degil": len(degil_list),
+            "total": len(boykot_list) + len(degil_list),
         },
         "boykot": boykot_list,
         "boykot_degil": degil_list,
@@ -356,7 +376,7 @@ def main():
     with open("dist/v1/all.json", "w", encoding="utf-8") as f:
         json.dump(all_data, f, ensure_ascii=False, indent=2)
 
-    # 4. Hızlı arama (Lookup) sözlüğü
+    # 5. Hızlı arama (Lookup) sözlüğü
     lookup = {}
     for key, name in sorted(boykot.items()):
         lookup[key] = {"name": name, "status": "boykot"}
@@ -366,7 +386,7 @@ def main():
     with open("dist/v1/lookup.json", "w", encoding="utf-8") as f:
         json.dump(lookup, f, ensure_ascii=False, indent=2)
 
-    # 5. Otomatik varyasyonlu txt dosyaları
+    # 6. Otomatik varyasyonlu txt dosyaları
     boykot_variants = sorted(
         {v for names in boykot_raw.values() for name in names for v in generate_variants(name)},
         key=sort_key,
@@ -382,7 +402,7 @@ def main():
     with open("dist/v1/boykotdegil-variants.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(degil_variants) + "\n")
 
-    # 6. Güncelleme geçmişi (History JSON)
+    # 7. Güncelleme geçmişi (History JSON)
     history_data = {
         "updated_at": now_iso,
         "updates": build_history(),
@@ -390,11 +410,11 @@ def main():
     with open("dist/v1/history.json", "w", encoding="utf-8") as f:
         json.dump(history_data, f, ensure_ascii=False, indent=2)
 
-    # 7. Web arayüzünü kopyala
+    # 8. Web arayüzünü kopyala
     shutil.copyfile("templates/index.html", "dist/index.html")
 
     print(
-        f"Başarılı! Boykot: {len(boykot_list)} ({len(boykot_variants)} varyasyon), "
+        f"Başarılı! Hash: {data_hash} | Boykot: {len(boykot_list)} ({len(boykot_variants)} varyasyon), "
         f"Boykot Değil: {len(degil_list)} ({len(degil_variants)} varyasyon), "
         f"Geçmiş kaydı: {len(history_data['updates'])}"
     )
