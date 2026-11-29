@@ -394,6 +394,22 @@
       font-weight: 700;
     }
 
+    .load-more-results-btn {
+      display: none;
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 9999px;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring);
+    }
+
+    .load-more-results-btn:active { transform: scale(0.97); }
+
     .empty-card {
       text-align: center;
       padding: 20px;
@@ -1046,6 +1062,7 @@
         <span id="results-count"></span>
       </div>
       <div id="results-grid" class="results-grid"></div>
+      <button id="load-more-results" class="load-more-results-btn" type="button"></button>
     </section>
 
     <!-- Endpoints -->
@@ -1187,8 +1204,12 @@
     const REPO_OWNER = "hasanbkaylan";
     const REPO_NAME = "b0ykot.api";
     const TOKEN_KEY = "b0ykot_gh_token";
+    const CACHE_HASH_KEY = "b0ykot_cache_hash";
+    const CACHE_LOOKUP_KEY = "b0ykot_cache_lookup";
+    const PAGE_SIZE = 60;
 
     const ENDPOINTS = [
+      { path: "/v1/meta.json", desc: "Sürüm, veri özeti (hash) ve sayılar (~180 bayt)" },
       { path: "/v1/lookup.json", desc: "Normalize edilmiş hızlı sorgu sözlüğü (JSON)" },
       { path: "/v1/all.json", desc: "Tüm listeler, sayılar ve güncelleme tarihi (JSON)" },
       { path: "/v1/history.json", desc: "Tarih tarih eklenen/çıkarılan marka geçmişi (JSON)" },
@@ -1212,6 +1233,15 @@
         .normalize("NFKD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]/g, "");
+
+    const deterministicCompare = (a, b) => {
+      const aNorm = normalize(a);
+      const bNorm = normalize(b);
+      if (aNorm !== bNorm) return aNorm < bNorm ? -1 : 1;
+      const aLow = a.toLowerCase();
+      const bLow = b.toLowerCase();
+      return aLow < bLow ? -1 : aLow > bLow ? 1 : 0;
+    };
 
     const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, "");
     const endpointsEl = document.getElementById("endpoints");
@@ -1257,28 +1287,79 @@
 
     let lookupMap = {};
     let lookupEntries = [];
+    let isLookupLoaded = false;
     let activeFilter = null;
+    let currentFilteredList = [];
+    let renderedCount = 0;
 
-    fetch(`./v1/all.json?t=${Date.now()}`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((all) => {
-        document.getElementById("count-boykot").textContent = all.counts.boykot;
-        document.getElementById("count-degil").textContent = all.counts.boykot_degil;
-        const d = new Date(all.updated_at);
+    function applyLookupData(data) {
+      lookupMap = data;
+      lookupEntries = Object.entries(data);
+      isLookupLoaded = true;
+      analyzeBulkInput();
+      if (input.value.trim() || activeFilter) {
+        renderResults();
+      }
+    }
+
+    async function initData() {
+      try {
+        const metaRes = await fetch(`./v1/meta.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!metaRes.ok) throw new Error("meta.json alınamadı");
+        const meta = await metaRes.json();
+
+        document.getElementById("count-boykot").textContent = meta.counts.boykot;
+        document.getElementById("count-degil").textContent = meta.counts.boykot_degil;
+        const d = new Date(meta.updated_at);
         document.getElementById("updated-date").textContent =
           d.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
-      })
-      .catch(() => {
-        document.getElementById("updated-date").textContent = "Aktif";
-      });
 
-    fetch(`./v1/lookup.json?t=${Date.now()}`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        lookupMap = data;
-        lookupEntries = Object.entries(data);
-        analyzeBulkInput();
-      });
+        let cachedHash = null;
+        let cachedRaw = null;
+        try {
+          cachedHash = localStorage.getItem(CACHE_HASH_KEY);
+          cachedRaw = localStorage.getItem(CACHE_LOOKUP_KEY);
+        } catch {}
+
+        if (cachedHash && cachedHash === meta.hash && cachedRaw) {
+          try {
+            applyLookupData(JSON.parse(cachedRaw));
+            return;
+          } catch {}
+        }
+
+        const lookupRes = await fetch(`./v1/lookup.json?v=${encodeURIComponent(meta.hash)}`);
+        if (!lookupRes.ok) throw new Error("lookup.json alınamadı");
+        const lookupData = await lookupRes.json();
+        applyLookupData(lookupData);
+
+        try {
+          localStorage.setItem(CACHE_HASH_KEY, meta.hash);
+          localStorage.setItem(CACHE_LOOKUP_KEY, JSON.stringify(lookupData));
+        } catch {}
+      } catch {
+        // Fallback: meta.json yoksa doğrudan all.json ve lookup.json çek
+        fetch(`./v1/all.json?t=${Date.now()}`, { cache: "no-store" })
+          .then((r) => r.json())
+          .then((all) => {
+            document.getElementById("count-boykot").textContent = all.counts.boykot;
+            document.getElementById("count-degil").textContent = all.counts.boykot_degil;
+            const d = new Date(all.updated_at);
+            document.getElementById("updated-date").textContent =
+              d.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+          })
+          .catch(() => {
+            document.getElementById("updated-date").textContent = "Aktif";
+          });
+
+        fetch(`./v1/lookup.json?t=${Date.now()}`, { cache: "no-store" })
+          .then((r) => r.json())
+          .then((data) => applyLookupData(data))
+          .catch(() => {});
+      }
+    }
+
+    initData();
 
     const input = document.getElementById("search-input");
     const clearBtn = document.getElementById("clear-btn");
@@ -1286,6 +1367,7 @@
     const resultsGrid = document.getElementById("results-grid");
     const resultsLabel = document.getElementById("results-label");
     const resultsCount = document.getElementById("results-count");
+    const loadMoreBtn = document.getElementById("load-more-results");
     const filterButtons = document.querySelectorAll(".stat-chip[data-filter]");
 
     filterButtons.forEach((btn) => {
@@ -1296,6 +1378,37 @@
         renderResults();
       });
     });
+
+    function appendResultBatch() {
+      const nextSlice = currentFilteredList.slice(renderedCount, renderedCount + PAGE_SIZE);
+      nextSlice.forEach(([, item]) => {
+        const isBoykot = item.status === "boykot";
+        const card = document.createElement("div");
+        card.className = "result-card";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "result-name";
+        nameEl.textContent = item.name;
+
+        const badge = document.createElement("span");
+        badge.className = `status-pill ${isBoykot ? "chip-boykot" : "chip-degil"}`;
+        badge.textContent = isBoykot ? "Boykot" : "Boykot Değil";
+
+        card.append(nameEl, badge);
+        resultsGrid.appendChild(card);
+      });
+
+      renderedCount += nextSlice.length;
+      const remaining = currentFilteredList.length - renderedCount;
+      if (remaining > 0) {
+        loadMoreBtn.style.display = "block";
+        loadMoreBtn.textContent = `Daha Fazla Göster (+${remaining} marka)`;
+      } else {
+        loadMoreBtn.style.display = "none";
+      }
+    }
+
+    loadMoreBtn.addEventListener("click", appendResultBatch);
 
     function renderResults() {
       const raw = input.value.trim();
@@ -1308,7 +1421,19 @@
       }
 
       resultsSection.style.display = "flex";
-      resultsGrid.innerHTML = "";
+      resultsGrid.replaceChildren();
+      loadMoreBtn.style.display = "none";
+      renderedCount = 0;
+
+      if (!isLookupLoaded) {
+        resultsLabel.textContent = "Yükleniyor";
+        resultsCount.textContent = "";
+        const loadingCard = document.createElement("div");
+        loadingCard.className = "empty-card";
+        loadingCard.textContent = "Marka verileri yükleniyor, lütfen bekleyin...";
+        resultsGrid.appendChild(loadingCard);
+        return;
+      }
 
       let list = lookupEntries;
 
@@ -1324,9 +1449,11 @@
             if (b === q) return 1;
             if (a.startsWith(q) && !b.startsWith(q)) return -1;
             if (!a.startsWith(q) && b.startsWith(q)) return 1;
-            return a.localeCompare(b);
+            return a < b ? -1 : a > b ? 1 : 0;
           });
       }
+
+      currentFilteredList = list;
 
       const labelMap = {
         boykot: "Boykot Listesi",
@@ -1344,23 +1471,7 @@
         return;
       }
 
-      const visible = q ? list.slice(0, 24) : list;
-      visible.forEach(([, item]) => {
-        const isBoykot = item.status === "boykot";
-        const card = document.createElement("div");
-        card.className = "result-card";
-
-        const nameEl = document.createElement("span");
-        nameEl.className = "result-name";
-        nameEl.textContent = item.name;
-
-        const badge = document.createElement("span");
-        badge.className = `status-pill ${isBoykot ? "chip-boykot" : "chip-degil"}`;
-        badge.textContent = isBoykot ? "Boykot" : "Boykot Değil";
-
-        card.append(nameEl, badge);
-        resultsGrid.appendChild(card);
-      });
+      appendResultBatch();
     }
 
     input.addEventListener("input", renderResults);
@@ -1466,16 +1577,19 @@
 
     function updateTokenUI() {
       const token = localStorage.getItem(TOKEN_KEY) || "";
+      tokenStatusEl.replaceChildren();
       if (token) {
         tokenInput.value = token;
-        tokenStatusEl.innerHTML = `<span class="token-badge">Token aktif ✓ Direkt PR açabilirsiniz</span>`;
+        const badge = document.createElement("span");
+        badge.className = "token-badge";
+        badge.textContent = "Token aktif ✓ Direkt PR açabilirsiniz";
+        tokenStatusEl.appendChild(badge);
         tokenSaveBtn.textContent = "Sil";
         bulkPrimaryBtn.textContent = "Siteden Direkt PR Aç";
         bulkFallbackBtn.style.display = "block";
         devHoldBtn.classList.add("has-token");
       } else {
         tokenInput.value = "";
-        tokenStatusEl.innerHTML = "";
         tokenSaveBtn.textContent = "Kaydet";
         bulkPrimaryBtn.textContent = "GitHub Üzerinden Öneri (PR) Gönder";
         bulkFallbackBtn.style.display = "none";
@@ -1512,6 +1626,29 @@
 
     function analyzeBulkInput() {
       const lines = bulkBrandsEl.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+      if (lines.length === 0) {
+        analyzedNewBrands = [];
+        bulkPrimaryBtn.disabled = true;
+        bulkFallbackBtn.disabled = true;
+        bulkPreviewEl.style.display = "none";
+        return;
+      }
+
+      if (!isLookupLoaded) {
+        analyzedNewBrands = [];
+        bulkPrimaryBtn.disabled = true;
+        bulkFallbackBtn.disabled = true;
+        bulkPreviewEl.style.display = "flex";
+        bulkStatsEl.replaceChildren();
+        const waitPill = document.createElement("span");
+        waitPill.className = "mini-pill chip-neutral";
+        waitPill.textContent = "Veriler yükleniyor, lütfen bekleyin...";
+        bulkStatsEl.appendChild(waitPill);
+        bulkConflictEl.style.display = "none";
+        return;
+      }
+
       const seen = new Set();
       const newOnes = [];
       const existingOnes = [];
@@ -1536,13 +1673,8 @@
       bulkPrimaryBtn.disabled = newOnes.length === 0;
       bulkFallbackBtn.disabled = newOnes.length === 0;
 
-      if (lines.length === 0) {
-        bulkPreviewEl.style.display = "none";
-        return;
-      }
-
       bulkPreviewEl.style.display = "flex";
-      bulkStatsEl.innerHTML = "";
+      bulkStatsEl.replaceChildren();
 
       const addPill = document.createElement("span");
       addPill.className = "mini-pill chip-degil";
@@ -1567,7 +1699,7 @@
     bulkBrandsEl.addEventListener("input", analyzeBulkInput);
 
     function openGitHubIssueFallback() {
-      if (analyzedNewBrands.length === 0) return;
+      if (!isLookupLoaded || analyzedNewBrands.length === 0) return;
       const targetFile = targetStatus === "boykot" ? "boykot.txt" : "boykotdegil.txt";
       const title = `[Toplu Öneri]: ${analyzedNewBrands.length} yeni marka (${targetFile})`;
       const params = new URLSearchParams({
@@ -1606,11 +1738,23 @@
       return new TextDecoder().decode(bytes);
     };
 
+    function parseTxtToMap(content) {
+      const map = new Map();
+      content.split(/\r?\n/).forEach((line) => {
+        const b = line.trim();
+        if (!b || b.startsWith("#")) return;
+        const k = normalize(b);
+        if (k && !map.has(k)) map.set(k, b);
+      });
+      return map;
+    }
+
     async function createDirectPR() {
       const token = localStorage.getItem(TOKEN_KEY);
-      if (!token || analyzedNewBrands.length === 0) return;
+      if (!token || !isLookupLoaded || analyzedNewBrands.length === 0) return;
 
       const targetFile = targetStatus === "boykot" ? "boykot.txt" : "boykotdegil.txt";
+      const otherFile = targetStatus === "boykot" ? "boykotdegil.txt" : "boykot.txt";
       const headers = {
         "Authorization": `Bearer ${token}`,
         "Accept": "application/vnd.github+json",
@@ -1621,7 +1765,7 @@
         fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}${path}`, { headers, ...opts });
 
       bulkPrimaryBtn.disabled = true;
-      bulkPrimaryBtn.textContent = "PR Oluşturuluyor...";
+      bulkPrimaryBtn.textContent = "Kontrol ediliyor...";
       prStatusEl.style.display = "none";
 
       try {
@@ -1635,6 +1779,42 @@
         const refData = await refRes.json();
         const baseSha = refData.object.sha;
 
+        // 1. Önce ana daldaki her iki dosyayı da indir ve son çakışma/tekrar kontrolü yap (boş branch açmadan!)
+        const [targetRes, otherRes] = await Promise.all([
+          api(`/contents/${targetFile}?ref=${defaultBranch}`),
+          api(`/contents/${otherFile}?ref=${defaultBranch}`)
+        ]);
+        if (!targetRes.ok || !otherRes.ok) throw new Error("Liste dosyaları GitHub'dan okunamadı.");
+
+        const targetFileData = await targetRes.json();
+        const otherFileData = await otherRes.json();
+
+        const targetMap = parseTxtToMap(base64ToUtf8(targetFileData.content));
+        const otherMap = parseTxtToMap(base64ToUtf8(otherFileData.content));
+
+        const addedBrands = [];
+        const skippedConflicts = [];
+
+        analyzedNewBrands.forEach((b) => {
+          const k = normalize(b);
+          if (!k || targetMap.has(k)) return;
+          if (otherMap.has(k)) {
+            skippedConflicts.push(`${b} (${otherMap.get(k)})`);
+            return;
+          }
+          targetMap.set(k, b);
+          addedBrands.push(b);
+        });
+
+        if (addedBrands.length === 0) {
+          const reason = skippedConflicts.length > 0
+            ? `Karşı listede (${otherFile}) çakışma olduğu için eklenecek marka kalmadı: ${skippedConflicts.join(", ")}`
+            : "Tüm markalar ana listede zaten mevcut, eklenecek yeni marka yok.";
+          throw new Error(reason);
+        }
+
+        // 2. Eklenecek marka kesinleştiğine göre şimdi branch oluştur
+        bulkPrimaryBtn.textContent = "PR Oluşturuluyor...";
         const newBranch = `toplu-ekleme-${Date.now()}`;
         const createRefRes = await api("/git/refs", {
           method: "POST",
@@ -1642,33 +1822,16 @@
         });
         if (!createRefRes.ok) throw new Error("Yeni branch oluşturulamadı (Yetki kontrolü yapın).");
 
-        const fileRes = await api(`/contents/${targetFile}?ref=${newBranch}`);
-        if (!fileRes.ok) throw new Error(`${targetFile} okunamadı.`);
-        const fileData = await fileRes.json();
-        const currentContent = base64ToUtf8(fileData.content);
-
-        const mergedMap = new Map();
-        currentContent.split(/\r?\n/).forEach((line) => {
-          const b = line.trim();
-          const k = normalize(b);
-          if (b && k && !mergedMap.has(k)) mergedMap.set(k, b);
-        });
-        analyzedNewBrands.forEach((b) => {
-          const k = normalize(b);
-          if (k && !mergedMap.has(k)) mergedMap.set(k, b);
-        });
-
-        const sortedLines = Array.from(mergedMap.values()).sort((a, b) =>
-          normalize(a).localeCompare(normalize(b))
-        );
+        // 3. Deterministik sıralama ile dosyayı güncelle
+        const sortedLines = Array.from(targetMap.values()).sort(deterministicCompare);
         const newContent = sortedLines.join("\n") + "\n";
 
         const updateRes = await api(`/contents/${targetFile}`, {
           method: "PUT",
           body: JSON.stringify({
-            message: `feat(${targetFile}): ${analyzedNewBrands.length} yeni marka eklendi`,
+            message: `feat(${targetFile}): ${addedBrands.length} yeni marka eklendi`,
             content: utf8ToBase64(newContent),
-            sha: fileData.sha,
+            sha: targetFileData.sha,
             branch: newBranch
           })
         });
@@ -1677,17 +1840,18 @@
         const sourceNote = bulkSourceEl.value.trim();
         const prBody = [
           `**Hedef Liste:** \`${targetFile}\``,
-          `**Eklenen Marka Sayısı:** ${analyzedNewBrands.length}`,
+          `**Eklenen Marka Sayısı:** ${addedBrands.length}`,
           "",
           "### Eklenen Markalar",
-          ...analyzedNewBrands.map((b) => `- ${b}`),
+          ...addedBrands.map((b) => `- ${b}`),
+          ...(skippedConflicts.length ? ["", "### Çakışma Nedeniyle Atlananlar", ...skippedConflicts.map((c) => `- ${c}`)] : []),
           ...(sourceNote ? ["", "### Kaynak / Açıklama", sourceNote] : [])
         ].join("\n");
 
         const prRes = await api("/pulls", {
           method: "POST",
           body: JSON.stringify({
-            title: `feat(${targetFile}): ${analyzedNewBrands.length} yeni marka`,
+            title: `feat(${targetFile}): ${addedBrands.length} yeni marka`,
             head: newBranch,
             base: defaultBranch,
             body: prBody
@@ -1698,7 +1862,17 @@
 
         prStatusEl.className = "pr-status-card chip-degil";
         prStatusEl.style.display = "block";
-        prStatusEl.innerHTML = `✅ PR başarıyla oluşturuldu (#${prData.number}): <a href="${prData.html_url}" target="_blank" rel="noopener">GitHub'da Görüntüle ↗</a>`;
+        prStatusEl.replaceChildren();
+        prStatusEl.append(document.createTextNode(`✅ PR başarıyla oluşturuldu (#${prData.number}): `));
+        if (typeof prData.html_url === "string" && prData.html_url.startsWith("https://")) {
+          const prLink = document.createElement("a");
+          prLink.href = prData.html_url;
+          prLink.target = "_blank";
+          prLink.rel = "noopener";
+          prLink.textContent = "GitHub'da Görüntüle ↗";
+          prStatusEl.appendChild(prLink);
+        }
+
         bulkBrandsEl.value = "";
         bulkSourceEl.value = "";
         analyzeBulkInput();
@@ -1743,7 +1917,7 @@
 
       const LIMIT = 14;
       const renderChips = (count) => {
-        chips.innerHTML = "";
+        chips.replaceChildren();
         allItems.slice(0, count).forEach((item) => {
           const span = document.createElement("span");
           span.className = `diff-chip ${item.type === "add" ? "diff-add" : "diff-rem"}`;
@@ -1776,7 +1950,7 @@
         const res = await fetch(`./v1/history.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         historyLoaded = true;
-        body.innerHTML = "";
+        body.replaceChildren();
 
         if (!data.updates || data.updates.length === 0) {
           const empty = document.createElement("div");
@@ -1850,7 +2024,11 @@
           body.appendChild(card);
         });
       } catch {
-        body.innerHTML = `<div class="empty-card">Güncelleme geçmişi yüklenemedi.</div>`;
+        body.replaceChildren();
+        const errCard = document.createElement("div");
+        errCard.className = "empty-card";
+        errCard.textContent = "Güncelleme geçmişi yüklenemedi.";
+        body.appendChild(errCard);
       }
     }
   </script>
