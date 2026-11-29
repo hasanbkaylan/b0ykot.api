@@ -18,6 +18,8 @@ TR_ASCII_MAP = str.maketrans({
     "é": "e", "É": "E",
 })
 
+SITE_URL = "https://hasanbkaylan.github.io/b0ykot.api"
+
 
 def normalize(text: str) -> str:
     """Marka adını aksansız, boşluksuz ve küçük harfli standart anahtara çevirir."""
@@ -340,7 +342,6 @@ def main():
     now_iso = now_utc.isoformat()
     data_version = now_utc.strftime("%Y.%m.%d.%H%M")
 
-    # Liste içeriğinin SHA-256 özeti (tek marka değişse bile değişir)
     canonical_payload = "\n".join(boykot_list) + "\n---\n" + "\n".join(degil_list)
     data_hash = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()[:16]
 
@@ -410,7 +411,25 @@ def main():
     with open("dist/v1/history.json", "w", encoding="utf-8") as f:
         json.dump(history_data, f, ensure_ascii=False, indent=2)
 
-    # 8. Web arayüzünü kopyala
+    # 8. Arama motorları için robots.txt ve sitemap.xml
+    robots_txt = f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+    with open("dist/robots.txt", "w", encoding="utf-8") as f:
+        f.write(robots_txt)
+
+    sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>{SITE_URL}/</loc>
+    <lastmod>{now_utc.strftime("%Y-%m-%d")}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+"""
+    with open("dist/sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(sitemap_xml)
+
+    # 9. Web arayüzünü kopyala
     shutil.copyfile("templates/index.html", "dist/index.html")
 
     print(
