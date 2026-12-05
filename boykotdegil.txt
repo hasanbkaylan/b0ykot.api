@@ -2,9 +2,11 @@ ABC
 Afia
 Altınkılıç
 Altunsa
+Anadolu Lastik
 Ankara
 Arbella
 Aymar
+Bear
 Bebeto
 Beyoğlu
 Bifa
@@ -22,12 +24,14 @@ Cipso
 Clipper
 Didi
 Doğuş
+Döktas
 Dudi
 Eker
 Elvan
 Eszet
 Eti
 Gofgof
+Golden Break
 Hopadan
 İndomie
 Jucy
@@ -58,6 +62,8 @@ Patiswiss
 Patos
 Peki
 Peros
+Petlas
+Pirelli
 Renax
 Sagra
 Sarıkız
@@ -78,6 +84,7 @@ TopiTanem
 Torku
 Tukaş
 Vegilet
+Vitarella
 Xl
 Xroll
 Yudum
