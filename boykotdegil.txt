@@ -22,35 +22,48 @@ Cafex
 Çaykur
 Centro
 Çerezos
+Chaussea
 Cipso
 Didi
 Doğuş
 Döktas
 Dudi
 Eker
+Elle
 Elvan
 Eszet
 Eti
+Freed Paris
+Gezer
 Gofgof
 Golden Break
+hammerjack
 Hopadan
+Hummel
 İndomie
 Jucy
+Jump Ayakkabı
 Karali
 Kidy
+Kinetix
 Kızılay
 Kristal
 Le'Cola
 Le'Gazoz
 Le'Monatta
+Lescon
 Lider
 Lorenz
+Lotto
+Marc’o Polo
 Meyöz
 Meysu
 Milango
+Modanisa
 Monini
 Munzur
 Nazo
+Ninewest
 Nutymax
 Oba
 Oetker
@@ -69,6 +82,8 @@ Peki
 Peros
 Petlas
 Pirelli
+Potamy
+Prada
 Renax
 Sagra
 Sarıkız
@@ -90,6 +105,7 @@ TopiTanem
 Torku
 Tukaş
 Vegilet
+Vicco
 Vitarella
 Xl
 Xroll
