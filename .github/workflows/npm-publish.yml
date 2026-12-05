@@ -1,0 +1,64 @@
+name: Publish b0ykot to npm
+
+on:
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "packages/b0ykot/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Ensure npm supports OIDC Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Auto-bump patch version if needed
+        id: version
+        working-directory: packages/b0ykot
+        run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
+          CUR_VER=$(node -p "require('./package.json').version")
+
+          if npm view "${PKG_NAME}@${CUR_VER}" version >/dev/null 2>&1; then
+            LATEST_VER=$(npm view "${PKG_NAME}" version 2>/dev/null || echo "$CUR_VER")
+            npm version "$LATEST_VER" --no-git-tag-version --allow-same-version >/dev/null
+            NEW_VER=$(npm version patch --no-git-tag-version)
+            NEW_VER="${NEW_VER#v}"
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+            echo "version=$NEW_VER" >> "$GITHUB_OUTPUT"
+            echo "Otomatik sürüm artırıldı: ${CUR_VER} -> ${NEW_VER}"
+          else
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            echo "version=$CUR_VER" >> "$GITHUB_OUTPUT"
+            echo "Manuel sürüm kullanılıyor: ${CUR_VER}"
+          fi
+
+      - name: Publish to npm
+        working-directory: packages/b0ykot
+        run: npm publish --access public
+
+      - name: Commit bumped package.json
+        if: steps.version.outputs.bumped == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/b0ykot/package.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(npm): release b0ykot@${{ steps.version.outputs.version }} [skip ci]"
+            git pull --rebase
+            git push
+          fi
