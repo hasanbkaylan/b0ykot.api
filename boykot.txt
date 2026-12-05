@@ -8,9 +8,11 @@ Algida
 Alo
 Alpella
 Amazon
+Amigo
 Aptamil
 Ariel
 Aytaç
+Baken Ets
 Barilla
 Big-Babol
 Birşah
@@ -25,6 +27,7 @@ Carrefour
 Carte Dor
 Çerezza
 Cheetos
+Chips Ahoy!
 Coca-Cola
 CocoStar
 Combos
@@ -104,6 +107,7 @@ Powerade
 Pringles
 Purina
 Rinso
+Rispinos
 Rocco
 Rocher
 Ruffles
@@ -122,6 +126,7 @@ Teremyağ
 Tipitip
 Toblerone
 Tofita
+Tostitos
 Tropicana
 Tursil
 Twix
