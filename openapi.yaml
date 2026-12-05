@@ -1,0 +1,189 @@
+openapi: 3.1.0
+info:
+  title: b0ykot.api
+  version: 1.0.0
+  description: >
+    Türkiye'deki markalar için açık kaynaklı, topluluk destekli boykot ve
+    alternatif marka JSON/TXT API'si. Limitsiz, CORS açık, API anahtarsız.
+  license:
+    name: MIT
+    url: https://github.com/hasanbkaylan/b0ykot.api/blob/main/LICENSE
+  contact:
+    url: https://github.com/hasanbkaylan/b0ykot.api
+
+servers:
+  - url: https://hasanbkaylan.github.io/b0ykot.api
+    description: GitHub Pages Canlı Sunucusu
+
+paths:
+  /v1/meta.json:
+    get:
+      operationId: getMeta
+      summary: Sürüm ve özet bilgisi
+      description: Uygulama açılışında tüm listeyi indirmeden hash ve sürüm kontrolü yapmak için kullanılır (~180 bayt).
+      responses:
+        "200":
+          description: Başarılı meta veri yanıtı
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetaResponse"
+
+  /v1/lookup.json:
+    get:
+      operationId: getLookup
+      summary: Normalize edilmiş hızlı sorgu sözlüğü
+      responses:
+        "200":
+          description: Hızlı arama sözlüğü (JSON)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /v1/all.json:
+    get:
+      operationId: getAllData
+      summary: Tüm listeler, sayılar ve güncelleme tarihi
+      responses:
+        "200":
+          description: Tüm boykot ve alternatif marka verisi
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /v1/history.json:
+    get:
+      operationId: getHistory
+      summary: Marka ekleme/çıkarma geçmişi
+      responses:
+        "200":
+          description: Tarih bazlı değişiklik geçmişi
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      type: object
+                  - type: object
+
+  /v1/boykot.json:
+    get:
+      operationId: getBoykotList
+      summary: Temizlenmiş boykot markaları (JSON)
+      responses:
+        "200":
+          description: Boykot edilen markalar listesi
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      type: string
+                  - type: object
+
+  /v1/boykotdegil.json:
+    get:
+      operationId: getBoykotDegilList
+      summary: Temizlenmiş boykot değil markaları (JSON)
+      responses:
+        "200":
+          description: Alternatif / boykot edilmeyen markalar listesi
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      type: string
+                  - type: object
+
+  /boykot.txt:
+    get:
+      operationId: getBoykotTxt
+      summary: Temiz boykot listesi (TXT)
+      responses:
+        "200":
+          description: Satır satır boykot marka listesi
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /boykotdegil.txt:
+    get:
+      operationId: getBoykotDegilTxt
+      summary: Temiz boykot değil listesi (TXT)
+      responses:
+        "200":
+          description: Satır satır alternatif marka listesi
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /v1/boykot-variants.txt:
+    get:
+      operationId: getBoykotVariantsTxt
+      summary: Yazım varyasyonlu boykot listesi (TXT)
+      responses:
+        "200":
+          description: Yazım varyasyonlarını içeren boykot listesi
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /v1/boykotdegil-variants.txt:
+    get:
+      operationId: getBoykotDegilVariantsTxt
+      summary: Yazım varyasyonlu boykot değil listesi (TXT)
+      responses:
+        "200":
+          description: Yazım varyasyonlarını içeren alternatif marka listesi
+          content:
+            text/plain:
+              schema:
+                type: string
+
+components:
+  schemas:
+    MetaResponse:
+      type: object
+      required:
+        - schema_version
+        - data_version
+        - hash
+        - updated_at
+        - counts
+      properties:
+        schema_version:
+          type: integer
+          example: 1
+        data_version:
+          type: string
+          example: "2026.11.29.1251"
+        hash:
+          type: string
+          example: "a1bf1af0d242eafe"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-11-29T12:51:13.355114+00:00"
+        counts:
+          type: object
+          properties:
+            boykot:
+              type: integer
+              example: 134
+            boykot_degil:
+              type: integer
+              example: 83
+            total:
+              type: integer
+              example: 217
