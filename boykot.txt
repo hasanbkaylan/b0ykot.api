@@ -12,6 +12,7 @@ Aptamil
 Ariel
 Aytaç
 Barilla
+BFGoodrich
 Big-Babol
 Birşah
 Bol-Bol
@@ -28,6 +29,8 @@ Cheetos
 Coca-Cola
 CocoStar
 Combos
+Continental
+Cooper Tires
 Cornetto
 Crunch
 Damak
@@ -42,8 +45,10 @@ Domino's
 Doritos
 Dost
 Dostino
+Dunlop
 Erikli
 Falım
+Falken
 Fanta
 Ferrero
 Filiz
@@ -52,6 +57,9 @@ Fritolay
 Fruko
 Fusetea
 Godiva
+Godyear
+Goodyear
+Hankook
 Hayat
 Heinz
 Hobby
@@ -65,6 +73,7 @@ Knorr
 Komagene
 Komili
 Kripsy
+Kumho Tires
 Kurukahveci-Mehmet-Efendi
 Lays
 Lipton
@@ -73,11 +82,13 @@ Magnum
 Mars
 McVities
 Mentos
+Michelin
 Migros
 Milka
 Minika
 Mis
 Missbon
+Mitas Lastik
 M&M’S
 Mondelez
 Monster
@@ -87,6 +98,7 @@ Namet
 Nescafé
 Nesquik
 Nestlé
+Nokian Tyres
 Nutella
 Oando
 Olips
@@ -131,4 +143,5 @@ UNO
 Vivident
 Yayla
 Yedigün
+Yokohama
 Yupo
