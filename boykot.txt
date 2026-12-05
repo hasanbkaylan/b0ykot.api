@@ -20,6 +20,7 @@ Atomic
 Aytaç
 Balenciaga
 Barilla
+BFGoodrich
 Big-Babol
 Birşah
 Bol-Bol
@@ -64,6 +65,7 @@ Eastpak
 Erikli
 Eurosoft
 Falım
+Falken
 Fanta
 Ferrero
 Filiz
@@ -91,6 +93,7 @@ Knorr
 Komagene
 Komili
 Kripsy
+Kumho Tires
 Kurukahveci-Mehmet-Efendi
 Lacoste
 Lays
@@ -106,6 +109,7 @@ Milka
 Minika
 Mis
 Missbon
+Mitas Lastik
 M&M’S
 Mondelez
 Monster
@@ -176,5 +180,6 @@ Vivident
 Wilson
 Yayla
 Yedigün
+Yokohama
 Yupo
 Zara
