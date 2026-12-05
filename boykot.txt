@@ -1,52 +1,69 @@
 7Days
 Activa
 Activia
+Adidas
+Adidas Grup
 Airbnb
 Akmina
 Albeni
+Aldo
 Algida
 Alo
 Alpella
 Amazon
+American Eagle
 Aptamil
 Ariel
+Armada Skis
+Asics
+Atomic
 Aytaç
+Balenciaga
 Barilla
 BFGoodrich
 Big-Babol
 Birşah
 Bol-Bol
 Bounty
+Brooks
 Burger-King
 Burn
 Calve
+Camper
 Cappy
 Capri-Sun
 Carrefour
 Carte Dor
 Çerezza
+Champion
 Cheetos
 Coca-Cola
 CocoStar
+Columbia
 Combos
-Continental
-Cooper Tires
+Converse
 Cornetto
+Creation L
 Crunch
 Damak
 Damla
 Danette
 Danone
 Dardanel
+Decathlon
+Deichmann
 Dido
 Disney
+Dockers
 Doğadan
 Domino's
 Doritos
+Dosenbach
 Dost
 Dostino
-Dunlop
+Eastpak
 Erikli
+Eurosoft
 Falım
 Falken
 Fanta
@@ -56,25 +73,29 @@ First
 Fritolay
 Fruko
 Fusetea
+Gant
+Gap
 Godiva
-Godyear
-Goodyear
-Hankook
+Guess
 Hayat
 Heinz
 Hobby
 İçim
+Jack Wolfskin
 Karmen
 Kent
 KFC
 Kinder
+Kipsta
 Kit-Kat
+KIWI
 Knorr
 Komagene
 Komili
 Kripsy
 Kumho Tires
 Kurukahveci-Mehmet-Efendi
+Lacoste
 Lays
 Lipton
 Lotus
@@ -82,7 +103,7 @@ Magnum
 Mars
 McVities
 Mentos
-Michelin
+Merrell
 Migros
 Milka
 Minika
@@ -95,10 +116,12 @@ Monster
 Mountain-Dew
 Mutlu
 Namet
+Naot
 Nescafé
 Nesquik
 Nestlé
-Nokian Tyres
+New Balance
+Nike
 Nutella
 Oando
 Olips
@@ -106,6 +129,7 @@ Omo
 Oneo
 Oral
 Oreo
+Peak Performance
 Pepper
 Pepsi
 Persil
@@ -114,23 +138,33 @@ Piyale
 Polo
 Powerade
 Pringles
+Puma
 Purina
+Reebok
 Rinso
 Rocco
 Rocher
 Ruffles
+Salamander
+Salomon
 Sana
+Saucony
 Schweppes
 Sevenup
 Signal
 Şıpsevdi
 Sırma
+Skechers
 Snickers
+Source Sandals
 Sprite
 Starbucks
 Sting
 SuperFresh
+Ted Baker
 Teremyağ
+The North Face
+Timberland
 Tipitip
 Toblerone
 Tofita
@@ -138,10 +172,14 @@ Tropicana
 Tursil
 Twix
 Ülker
+Under Armour
 Unilever
 UNO
+Vans
 Vivident
+Wilson
 Yayla
 Yedigün
 Yokohama
 Yupo
+Zara
