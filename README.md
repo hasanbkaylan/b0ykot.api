@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="b0ykot.api" width="100%" />
 
-<br/>
+<br/><br/>
 
 <p align="center">
   <a href="https://hasanbkaylan.github.io/b0ykot.api/">
@@ -27,9 +27,37 @@
 ## Hızlı Bakış
 
 - **Canlı Arama & Geçmiş:** [hasanbkaylan.github.io/b0ykot.api](https://hasanbkaylan.github.io/b0ykot.api/) üzerinden anında marka arayabilir, **Geçmiş** butonundan tarih tarih eklenen/çıkarılan markaları inceleyebilirsiniz.
+- **Resmi npm Paketi (`b0ykot`):** Node 18+ ve tüm modern tarayıcılarda `npm install b0ykot` ile sıfır bağımlılıkla doğrudan kullanabilirsiniz.
 - **Akıllı Sürüm Kontrolü (`/v1/meta.json`):** Uygulamalar açılışta yalnızca ~180 baytlık `meta.json` dosyasını kontrol eder; `hash` değişmemişse tüm listeyi tekrar indirmez.
 - **Sıfır Kurulum & CORS Dostu:** API anahtarı (API Key) ve rate limit olmadan tarayıcıdan, mobil uygulamadan veya backend'den doğrudan çekilebilir.
 - **Hatasız Öncelikli Eşleştirme:** `Nestlé`/`Nestle` gibi yazım farklarını yakalar ve `"Osmanoğlu Damak Tadı"` gibi çok kelimeli ürün adlarında **ilk kelime önceliği** ile yanlış eşleşmeyi önler.
+
+---
+
+<details open>
+<summary><b>📦 Resmi npm Paketi (b0ykot)</b></summary>
+
+<br/>
+
+Node.js 18+, React, Next.js, Vite, Chrome eklentileri ve tüm modern tarayıcılarda **sıfır bağımlılıkla** çalışır ([npm sayfası](https://www.npmjs.com/package/b0ykot)):
+
+```bash
+npm install b0ykot
+```
+
+```javascript
+import { check, isBoykot } from "b0ykot";
+
+const sonuc = await check("Osmanoğlu Damak Tadı");
+console.log(sonuc);
+// { matched: true, name: "Osmanoğlu", status: "boykot_degil", isBoykot: false, isBoykotDegil: true, key: "osmanoglu" }
+
+if (await isBoykot("NESTLÉ")) {
+  console.log("Boykot listesinde!");
+}
+```
+
+</details>
 
 ---
 
@@ -67,6 +95,12 @@
 
 ```text
 Projeme "b0ykot.api" açık kaynak boykot marka listesi API'sini entegre et (veya mevcut entegrasyonu aşağıdaki yeni sürüm kontrolü ve öncelikli eşleştirme kurallarına göre güncelle):
+
+0. JS / TypeScript / Node 18+ Kısayolu:
+   - Eğer bu proje JavaScript/TypeScript (React, Next.js, Vite, Chrome Eklentisi, Node 18+) kullanıyorsa, aşağıdaki tüm meta.json sürüm kontrolü, önbellek, normalizasyon ve ilk-kelime öncelikli eşleştirme mantığını sıfırdan yazmak yerine doğrudan resmi sıfır bağımlılıklı npm paketini kullanabilirsin:
+     npm install b0ykot
+     import { check, isBoykot, sync } from "b0ykot";
+   - Diğer dillerde (Flutter/Dart, Kotlin, Swift, Python vb.) aşağıdaki 1-5 adımlarını birebir uygula:
 
 1. Veri Kaynakları (CORS açık, API Key gerektirmez):
    - Sürüm / Manifest (~180 bayt): https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json
