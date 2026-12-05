@@ -22,6 +22,7 @@ Cafex
 Centro
 Chaussea
 Cipso
+Clipper
 Didi
 Doğuş
 Döktas
