@@ -6,6 +6,7 @@ Anadolu Lastik
 Ankara
 Arbella
 Aymar
+banidos
 Bear
 Bebeto
 Beyoğlu
@@ -20,6 +21,7 @@ Burcu
 Cafex
 Çaykur
 Centro
+Çerezos
 Chaussea
 Cipso
 Clipper
@@ -52,6 +54,7 @@ Le'Gazoz
 Le'Monatta
 Lescon
 Lider
+Lorenz
 Lotto
 Marc’o Polo
 Meyöz
@@ -66,12 +69,15 @@ Nutymax
 Oba
 Oetker
 Ofçay
+Orkide Yağ
 Osmanoğlu
 Oylum
 Ozmo
 Pakmaya
 Papita
+party
 Patiswiss
+Patito
 Patos
 Peki
 Peros
@@ -87,6 +93,7 @@ Schogetten
 Söke
 Şölen
 Şoray
+star krak
 Süsse
 Sütaş
 Tadelle
