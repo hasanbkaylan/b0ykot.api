@@ -22,9 +22,12 @@ Aytaç
 Baken Ets
 Balenciaga
 Barilla
+Barni
+belVita
 BFGoodrich
 Big-Babol
 Birşah
+Bisc8
 Bol-Bol
 Bounty
 Brooks
@@ -40,6 +43,7 @@ Carte Dor
 Champion
 Cheetos
 Chips Ahoy!
+Club Social
 Coca-Cola
 CocoStar
 Columbia
@@ -79,19 +83,23 @@ Fusetea
 Gant
 Gap
 Godiva
+Grandma'S
 Guess
 Hayat
 Heinz
 Hobby
+Honey Maid
 İçim
 Jack Wolfskin
 Karmen
 Kent
 KFC
+Kind
 Kinder
 Kipsta
 Kit-Kat
 KIWI
+Klinh Do
 Knorr
 Komagene
 Komili
@@ -108,6 +116,7 @@ McVities
 Mentos
 Merrell
 Migros
+Mikado
 Milka
 Minika
 Mis
@@ -117,6 +126,7 @@ M&M’S
 Mondelez
 Monster
 Mountain-Dew
+Munchıes
 Mutlu
 Namet
 Naot
@@ -140,12 +150,14 @@ Perwoll
 Piyale
 Polo
 Powerade
+Prince
 Pringles
 Puma
 Purina
 Reebok
 Rinso
 Rispinos
+Ritz
 Rocco
 Rocher
 Ruffles
@@ -165,6 +177,7 @@ Sprite
 Starbucks
 Sting
 SuperFresh
+Tate’s Bake Shop
 Ted Baker
 Teremyağ
 The North Face
@@ -173,7 +186,9 @@ Tipitip
 Toblerone
 Tofita
 Tostitos
+Triscuit
 Tropicana
+Tuc
 Tursil
 Twix
 Ülker
@@ -182,6 +197,7 @@ Unilever
 UNO
 Vans
 Vivident
+Wheat Thins
 Wilson
 Yayla
 Yedigün

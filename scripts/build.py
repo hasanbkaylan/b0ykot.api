@@ -215,6 +215,45 @@ def resolve_author(
     }
 
 
+def format_history_message(
+    raw_message: str,
+    b_added: list[str],
+    b_removed: list[str],
+    d_added: list[str],
+    d_removed: list[str],
+) -> str:
+    """Teknik Git mesajlarını sitede temiz ve okunaklı Türkçe özetlere çevirir."""
+    technical_prefixes = (
+        "Merge pull request #",
+        "feat(",
+        "feat:",
+        "Update boykot",
+        "Update boykotdegil",
+        "chore:",
+    )
+    if raw_message and not raw_message.startswith(technical_prefixes):
+        return raw_message
+
+    parts = []
+    if b_added or b_removed:
+        sub = []
+        if b_added:
+            sub.append(f"{len(b_added)} eklendi")
+        if b_removed:
+            sub.append(f"{len(b_removed)} çıkarıldı")
+        parts.append(f"Boykot listesi ({', '.join(sub)})")
+
+    if d_added or d_removed:
+        sub = []
+        if d_added:
+            sub.append(f"{len(d_added)} eklendi")
+        if d_removed:
+            sub.append(f"{len(d_removed)} çıkarıldı")
+        parts.append(f"Boykot değil listesi ({', '.join(sub)})")
+
+    return " · ".join(parts) if parts else "Marka listeleri güncellendi"
+
+
 def get_git_brands_at(commit_ref: str, filename: str) -> dict[str, str]:
     try:
         res = subprocess.run(
@@ -280,11 +319,14 @@ def build_history(limit: int = 40) -> list[dict]:
             author_info = resolve_author(
                 commit_hash, message, author_name, author_email, body, gh_authors
             )
+            clean_message = format_history_message(
+                message, b_added, b_removed, d_added, d_removed
+            )
 
             updates.append({
                 "hash": commit_hash[:7],
                 "date": commit_date,
-                "message": message,
+                "message": clean_message,
                 "author": author_info,
                 "boykot": {
                     "added": b_added,
@@ -319,7 +361,6 @@ def main():
     boykot_list = sorted(boykot.values(), key=sort_key)
     degil_list = sorted(boykot_degil.values(), key=sort_key)
 
-    # 1. Kaynak .txt dosyalarını klonlardan temizleyip sıralı şekilde güncelle
     with open("boykot.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(boykot_list) + "\n")
 
@@ -331,7 +372,6 @@ def main():
     shutil.copyfile("boykot.txt", "dist/boykot.txt")
     shutil.copyfile("boykotdegil.txt", "dist/boykotdegil.txt")
 
-    # 2. JSON listeleri
     with open("dist/v1/boykot.json", "w", encoding="utf-8") as f:
         json.dump(boykot_list, f, ensure_ascii=False, indent=2)
 
@@ -345,7 +385,6 @@ def main():
     canonical_payload = "\n".join(boykot_list) + "\n---\n" + "\n".join(degil_list)
     data_hash = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()[:16]
 
-    # 3. Manifest / Sürüm dosyası (meta.json)
     meta_data = {
         "schema_version": 1,
         "data_version": data_version,
@@ -360,7 +399,6 @@ def main():
     with open("dist/v1/meta.json", "w", encoding="utf-8") as f:
         json.dump(meta_data, f, ensure_ascii=False, indent=2)
 
-    # 4. Birleşik JSON
     all_data = {
         "schema_version": 1,
         "data_version": data_version,
@@ -377,7 +415,6 @@ def main():
     with open("dist/v1/all.json", "w", encoding="utf-8") as f:
         json.dump(all_data, f, ensure_ascii=False, indent=2)
 
-    # 5. Hızlı arama (Lookup) sözlüğü
     lookup = {}
     for key, name in sorted(boykot.items()):
         lookup[key] = {"name": name, "status": "boykot"}
@@ -387,7 +424,6 @@ def main():
     with open("dist/v1/lookup.json", "w", encoding="utf-8") as f:
         json.dump(lookup, f, ensure_ascii=False, indent=2)
 
-    # 6. Otomatik varyasyonlu txt dosyaları
     boykot_variants = sorted(
         {v for names in boykot_raw.values() for name in names for v in generate_variants(name)},
         key=sort_key,
@@ -403,7 +439,6 @@ def main():
     with open("dist/v1/boykotdegil-variants.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(degil_variants) + "\n")
 
-    # 7. Güncelleme geçmişi (History JSON)
     history_data = {
         "updated_at": now_iso,
         "updates": build_history(),
@@ -411,7 +446,6 @@ def main():
     with open("dist/v1/history.json", "w", encoding="utf-8") as f:
         json.dump(history_data, f, ensure_ascii=False, indent=2)
 
-    # 8. Arama motorları için robots.txt ve sitemap.xml
     robots_txt = f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
     with open("dist/robots.txt", "w", encoding="utf-8") as f:
         f.write(robots_txt)
@@ -429,7 +463,6 @@ def main():
     with open("dist/sitemap.xml", "w", encoding="utf-8") as f:
         f.write(sitemap_xml)
 
-    # 9. Web arayüzünü kopyala
     shutil.copyfile("templates/index.html", "dist/index.html")
 
     print(
