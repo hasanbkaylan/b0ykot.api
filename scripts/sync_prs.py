@@ -128,7 +128,7 @@ def main():
             open_heads.discard(head)
             continue
 
-        run(["git", "commit", "-m", f"chore: güncel {default_branch} ile çakışma çözüldü"])
+        run(["git", "commit", "-m", f"chore: güncel {default_branch} ile çakışma çözüldü [skip ci]"])
         run(["git", "push", "origin", head])
         print(f"PR #{number} başarıyla güncellendi!")
 
