@@ -25,19 +25,20 @@ def write_sorted(filename: str, brands_map: dict[str, str]):
     Path(filename).write_text("\n".join(sorted_lines) + "\n", encoding="utf-8")
 
 
-def cleanup_merged_branches(default_branch: str, open_heads: set[str]):
-    res = run(["git", "branch", "-r", "--merged", f"origin/{default_branch}"], check=False)
+def cleanup_orphaned_branches(default_branch: str, open_heads: set[str]):
+    """Açık PR'ı kalmamış tüm eski toplu-ekleme / toplu-oneri dallarını siler."""
+    res = run(["git", "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/"], check=False)
     if res.returncode != 0:
         return
-    for line in res.stdout.splitlines():
-        ref = line.strip()
+    for ref in res.stdout.splitlines():
+        ref = ref.strip()
         if not ref.startswith("origin/"):
             continue
         branch = ref[len("origin/"):]
         if branch in (default_branch, "HEAD") or " -> " in branch:
             continue
         if branch.startswith(("toplu-ekleme-", "toplu-oneri-")) and branch not in open_heads:
-            print(f"Eski birleştirilmiş dal siliniyor: {branch}")
+            print(f"Eski PR dalı siliniyor: {branch}")
             run(["git", "push", "origin", "--delete", branch], check=False)
 
 
@@ -69,7 +70,6 @@ def main():
         if not head.startswith(("toplu-ekleme-", "toplu-oneri-")):
             continue
 
-        # Zaten güncel main'i içeriyorsa atla
         up_to_date = run(
             ["git", "merge-base", "--is-ancestor", f"origin/{default_branch}", f"origin/{head}"],
             check=False,
@@ -115,7 +115,6 @@ def main():
             run(["git", "merge", "--abort"], check=False)
             continue
 
-        # Birleştirme sonrası main ile hiçbir fark kalmadıysa PR'ı kapat
         diff_main = run(["git", "diff", "--quiet", f"origin/{default_branch}", "--", "boykot.txt", "boykotdegil.txt"], check=False)
         if diff_main.returncode == 0:
             run(["git", "merge", "--abort"], check=False)
@@ -132,7 +131,7 @@ def main():
         run(["git", "push", "origin", head])
         print(f"PR #{number} başarıyla güncellendi!")
 
-    cleanup_merged_branches(default_branch, open_heads)
+    cleanup_orphaned_branches(default_branch, open_heads)
 
 
 if __name__ == "__main__":
