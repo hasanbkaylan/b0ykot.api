@@ -2,9 +2,11 @@ ABC
 Afia
 Altınkılıç
 Altunsa
+Anadolu Lastik
 Ankara
 Arbella
 Aymar
+Bear
 Bebeto
 Beyoğlu
 Bifa
@@ -22,6 +24,7 @@ Chaussea
 Cipso
 Didi
 Doğuş
+Döktas
 Dudi
 Eker
 Elle
@@ -31,6 +34,7 @@ Eti
 Freed Paris
 Gezer
 Gofgof
+Golden Break
 hammerjack
 Hopadan
 Hummel
@@ -70,6 +74,8 @@ Patiswiss
 Patos
 Peki
 Peros
+Petlas
+Pirelli
 Potamy
 Prada
 Renax
@@ -93,6 +99,7 @@ Torku
 Tukaş
 Vegilet
 Vicco
+Vitarella
 Xl
 Xroll
 Yudum
