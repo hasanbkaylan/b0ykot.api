@@ -6,6 +6,7 @@ Anadolu Lastik
 Ankara
 Arbella
 Aymar
+Bear
 Bebeto
 Beyoğlu
 Bifa
@@ -29,6 +30,7 @@ Elvan
 Eszet
 Eti
 Gofgof
+Golden Break
 Hopadan
 İndomie
 Jucy
@@ -81,6 +83,7 @@ TopiTanem
 Torku
 Tukaş
 Vegilet
+Vitarella
 Xl
 Xroll
 Yudum
