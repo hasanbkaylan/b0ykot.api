@@ -12,8 +12,11 @@ Aptamil
 Ariel
 Aytaç
 Barilla
+Barni
+belVita
 Big-Babol
 Birşah
+Bisc8
 Bol-Bol
 Bounty
 Burger-King
@@ -25,6 +28,7 @@ Carrefour
 Carte Dor
 Çerezza
 Cheetos
+Club Social
 Coca-Cola
 CocoStar
 Combos
@@ -52,15 +56,19 @@ Fritolay
 Fruko
 Fusetea
 Godiva
+Grandma'S
 Hayat
 Heinz
 Hobby
+Honey Maid
 İçim
 Karmen
 Kent
 KFC
+Kind
 Kinder
 Kit-Kat
+Klinh Do
 Knorr
 Komagene
 Komili
@@ -74,6 +82,7 @@ Mars
 McVities
 Mentos
 Migros
+Mikado
 Milka
 Minika
 Mis
@@ -82,6 +91,7 @@ M&M’S
 Mondelez
 Monster
 Mountain-Dew
+Munchıes
 Mutlu
 Namet
 Nescafé
@@ -101,9 +111,11 @@ Perwoll
 Piyale
 Polo
 Powerade
+Prince
 Pringles
 Purina
 Rinso
+Ritz
 Rocco
 Rocher
 Ruffles
@@ -118,17 +130,21 @@ Sprite
 Starbucks
 Sting
 SuperFresh
+Tate’s Bake Shop
 Teremyağ
 Tipitip
 Toblerone
 Tofita
+Triscuit
 Tropicana
+Tuc
 Tursil
 Twix
 Ülker
 Unilever
 UNO
 Vivident
+Wheat Thins
 Yayla
 Yedigün
 Yupo
