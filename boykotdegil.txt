@@ -2,6 +2,7 @@ ABC
 Afia
 Altınkılıç
 Altunsa
+Anadolu Lastik
 Ankara
 Arbella
 Aymar
@@ -21,6 +22,7 @@ Centro
 Cipso
 Didi
 Doğuş
+Döktas
 Dudi
 Eker
 Elvan
@@ -57,6 +59,8 @@ Patiswiss
 Patos
 Peki
 Peros
+Petlas
+Pirelli
 Renax
 Sagra
 Sarıkız
