@@ -32,6 +32,8 @@ Club Social
 Coca-Cola
 CocoStar
 Combos
+Continental
+Cooper Tires
 Cornetto
 Crunch
 Damak
@@ -46,8 +48,10 @@ Domino's
 Doritos
 Dost
 Dostino
+Dunlop
 Erikli
 Falım
+Falken
 Fanta
 Ferrero
 Filiz
@@ -73,6 +77,7 @@ Knorr
 Komagene
 Komili
 Kripsy
+Kumho Tires
 Kurukahveci-Mehmet-Efendi
 Lays
 Lipton
@@ -81,12 +86,14 @@ Magnum
 Mars
 McVities
 Mentos
+Michelin
 Migros
 Mikado
 Milka
 Minika
 Mis
 Missbon
+Mitas Lastik
 M&M’S
 Mondelez
 Monster
@@ -97,6 +104,7 @@ Namet
 Nescafé
 Nesquik
 Nestlé
+Nokian Tyres
 Nutella
 Oando
 Olips
@@ -147,4 +155,5 @@ Vivident
 Wheat Thins
 Yayla
 Yedigün
+Yokohama
 Yupo
