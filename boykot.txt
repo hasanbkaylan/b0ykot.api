@@ -12,12 +12,14 @@ Alo
 Alpella
 Amazon
 American Eagle
+Amigo
 Aptamil
 Ariel
 Armada Skis
 Asics
 Atomic
 Aytaç
+Baken Ets
 Balenciaga
 Barilla
 Barni
@@ -40,6 +42,7 @@ Carte Dor
 Çerezza
 Champion
 Cheetos
+Chips Ahoy!
 Club Social
 Coca-Cola
 CocoStar
@@ -157,6 +160,7 @@ Puma
 Purina
 Reebok
 Rinso
+Rispinos
 Ritz
 Rocco
 Rocher
@@ -185,6 +189,7 @@ Timberland
 Tipitip
 Toblerone
 Tofita
+Tostitos
 Triscuit
 Tropicana
 Tuc
