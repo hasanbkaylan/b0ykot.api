@@ -4,7 +4,6 @@ import sys
 import time
 from pathlib import Path
 
-# build.py içindeki yardımcı fonksiyonları kullan
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import load_brands, normalize, pick_preferred_name, sort_key
 
@@ -55,6 +54,7 @@ def main():
         return
 
     other_file = "boykotdegil.txt" if target_file == "boykot.txt" else "boykot.txt"
+    list_label = "Boykot listesine" if target_file == "boykot.txt" else "Boykot değil listesine"
 
     target_map = {k: pick_preferred_name(v) for k, v in load_brands(target_file).items()}
     other_map = {k: pick_preferred_name(v) for k, v in load_brands(other_file).items()}
@@ -100,7 +100,7 @@ def main():
     run_cmd(["git", "checkout", "-b", branch_name])
     run_cmd(["git", "add", target_file])
 
-    commit_title = f"feat: #{issue_number} toplu marka önerisi ({len(added)} marka)"
+    commit_title = f"{list_label} {len(added)} yeni marka eklendi [skip ci]"
     commit_cmd = ["git", "commit", "-m", commit_title]
     if issue_author:
         commit_body = (
@@ -133,7 +133,7 @@ def main():
         "gh", "pr", "create",
         "--base", default_branch,
         "--head", branch_name,
-        "--title", f"feat({target_file}): {len(added)} yeni marka (#{issue_number})",
+        "--title", f"{list_label} {len(added)} yeni marka eklendi (#{issue_number})",
         "--body-file", str(pr_body_path),
     ])
     pr_url = pr_res.stdout.strip()
