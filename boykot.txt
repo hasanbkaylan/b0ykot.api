@@ -28,6 +28,7 @@ BFGoodrich
 Big-Babol
 Birşah
 Bisc8
+Biskrem
 Bol-Bol
 Bounty
 Brooks
@@ -55,6 +56,7 @@ Crunch
 Damak
 Damla
 Danette
+Dankek
 Danone
 Dardanel
 Decathlon
@@ -87,6 +89,8 @@ Godiva
 Grandma'S
 Guess
 Gurieli
+Halley
+Hanımeller
 Hayat
 Heinz
 Herbalife
@@ -95,6 +99,7 @@ Honey Maid
 İçim
 Jack Wolfskin
 Karmen
+Kekstra
 Kent
 KFC
 Kind
@@ -118,6 +123,7 @@ Mars
 McVities
 Mentos
 Merrell
+Metro
 Mighty Leaf
 Migros
 Mikado
@@ -156,6 +162,7 @@ Polo
 Powerade
 Prince
 Pringles
+Probis
 Puma
 Purina
 Reebok
@@ -164,6 +171,7 @@ Rispinos
 Ritz
 Rocco
 Rocher
+Rondo
 Ruffles
 Salamander
 Salomon
