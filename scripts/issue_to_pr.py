@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import load_brands, load_metadata, normalize, pick_preferred_name, sort_key
+from build import load_brands, load_metadata, normalize, normalize_sources, pick_preferred_name, sort_key
 
 
 def parse_issue_sections(body: str) -> dict[str, str]:
@@ -106,12 +106,15 @@ def main():
             if isinstance(subs, str):
                 subs = [s.strip() for s in subs.split(",") if s.strip()]
 
+            parent = str(item.get("parent", "")).strip()
+            sources = normalize_sources(item)
             meta_entry = {
                 "category": str(item.get("category", "")).strip(),
-                "parent": str(item.get("parent", "")).strip(),
+                "parent": parent,
                 "sub_brands": [str(s).strip() for s in subs if str(s).strip()],
-                "reason": str(item.get("reason", "")).strip(),
-                "source": str(item.get("source", "")).strip(),
+                "reason": "" if parent else str(item.get("reason", "")).strip(),
+                "source": sources[0] if sources else "",
+                "sources": sources,
                 "logo": str(item.get("logo", "")).strip(),
             }
             if any(meta_entry.values()):
@@ -140,6 +143,7 @@ def main():
                     "sub_brands": [],
                     "reason": "" if is_url else source_note,
                     "source": source_note if is_url else "",
+                    "sources": [source_note] if is_url else [],
                     "logo": "",
                 }
             summary_lines.append(f"- **{brand}** (`{target_raw}`)")
