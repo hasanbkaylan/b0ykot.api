@@ -51,10 +51,10 @@
       <h1 class="hero-headline" style="font-size: 1.32rem; margin-bottom: 6px;">Marka Kataloğu &amp; Düzenleme</h1>
       <p class="hero-sub" style="margin-bottom: 14px; font-size: 0.88rem;">Eksik kaynak, gerekçe, tür veya logoları düzenleyip sepete ekleyin; tümünü tek bir PR ile gönderin.</p>
       <div class="filter-chips">
-        <button class="stat-chip chip-neutral active" type="button" data-filter="all">Tümü (<span id="f-all">...</span>)</button>
-        <button class="stat-chip chip-boykot" type="button" data-filter="boykot">Boykot (<span id="f-boykot">...</span>)</button>
-        <button class="stat-chip chip-degil" type="button" data-filter="boykot_degil">Boykot Değil (<span id="f-degil">...</span>)</button>
-        <button class="stat-chip chip-warn" type="button" data-filter="incomplete">Eksik (<span id="f-inc">...</span>)</button>
+        <button class="stat-chip chip-neutral active" type="button" data-filter="all">Tümü: <span id="f-all">...</span></button>
+        <button class="stat-chip chip-boykot" type="button" data-filter="boykot">Boykot: <span id="f-boykot">...</span></button>
+        <button class="stat-chip chip-degil" type="button" data-filter="boykot_degil">Boykot Değil: <span id="f-degil">...</span></button>
+        <button class="stat-chip chip-warn" type="button" data-filter="incomplete">Eksik: <span id="f-inc">...</span></button>
       </div>
     </section>
 
@@ -119,8 +119,13 @@
     let rendered = 0;
     const PAGE_SIZE = 60;
 
-    const isIncomplete = (item) =>
-      !B0YKOT.getItemSources(item).length || (!item.parent && !item.reason) || !item.category;
+    // Bir markanın üst markası varsa kaynak veya gerekçe zorunlu değildir; sadece kategorisi eksikse 'eksik' sayılır
+    const isIncomplete = (item) => {
+      if (item.parent) {
+        return !item.category;
+      }
+      return !B0YKOT.getItemSources(item).length || !item.reason || !item.category;
+    };
 
     function updateCounters() {
       const { lookupEntries } = B0YKOT.getData();
@@ -173,17 +178,19 @@
           p.className = "micro-chip";
           p.textContent = `Çatı: ${shown.parent}`;
           meta.appendChild(p);
-        } else if (!shown.reason) {
-          const w = document.createElement("span");
-          w.className = "micro-chip chip-warn";
-          w.textContent = "Neden yok";
-          meta.appendChild(w);
-        }
-        if (!B0YKOT.getItemSources(shown).length) {
-          const w = document.createElement("span");
-          w.className = "micro-chip chip-warn";
-          w.textContent = "Kaynak yok";
-          meta.appendChild(w);
+        } else {
+          if (!shown.reason) {
+            const w = document.createElement("span");
+            w.className = "micro-chip chip-warn";
+            w.textContent = "Neden yok";
+            meta.appendChild(w);
+          }
+          if (!B0YKOT.getItemSources(shown).length) {
+            const w = document.createElement("span");
+            w.className = "micro-chip chip-warn";
+            w.textContent = "Kaynak yok";
+            meta.appendChild(w);
+          }
         }
         card.appendChild(meta);
 
