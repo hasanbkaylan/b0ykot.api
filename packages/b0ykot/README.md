@@ -4,6 +4,7 @@
 
 - **Sıfır Bağımlılık:** Ekstra hiçbir paket kurmaz.
 - **Akıllı Hash Önbelleği (`/v1/meta.json`):** Yalnızca ~180 baytlık `meta.json` ile sürüm kontrolü yapar; veri değişmemişse `lookup.json`'ı tekrar indirmez. Çevrimdışı durumda son önbellekten çalışmaya devam eder.
+- **Doğrulanabilir Kaynak ve Detaylar:** `source`, `sources`, `reason`, `parent`, `sub_brands`, `category` ve `logo` alanlarını döndürür.
 - **Türkçe & Aksan Normalizasyonu:** `Nestlé` / `Nestle`, `Çaykur` / `Caykur`, `Burger King` / `Burger-King` farklarını otomatik yakalar.
 - **İlk-Kelime Öncelikli Eşleştirme:** `"Osmanoğlu Damak Tadı"` gibi çok kelimeli ürünlerde ilk kelimeyi (`Osmanoğlu` -> `boykot_degil`) baz alır, sonraki kelimeden (`Damak`) etkilenmez.
 
@@ -20,18 +21,24 @@ npm install b0ykot
 ```javascript
 import { check, isBoykot } from "b0ykot";
 
-const sonuc = await check("Osmanoğlu Damak Tadı");
+const sonuc = await check("Nestlé");
 console.log(sonuc);
 // {
 //   matched: true,
-//   name: "Osmanoğlu",
-//   status: "boykot_degil",
-//   isBoykot: false,
-//   isBoykotDegil: true,
-//   key: "osmanoglu"
+//   name: "Nestlé",
+//   status: "boykot",
+//   isBoykot: true,
+//   isBoykotDegil: false,
+//   category: "Gıda & Atıştırmalık",
+//   parent: "",
+//   sub_brands: ["Nescafé", "Nesquik"],
+//   reason: "...",
+//   source: "https://...",
+//   sources: ["https://..."],
+//   logo: "https://..."
 // }
 
-if (await isBoykot("NESTLÉ")) {
+if (await isBoykot("Burger King Menü")) {
   console.log("Boykot listesinde!");
 }
 ```
@@ -41,7 +48,7 @@ if (await isBoykot("NESTLÉ")) {
 ```javascript
 const { check } = require("b0ykot");
 
-check("Burger King Menü").then(console.log);
+check("Çaykur").then(console.log);
 ```
 
 ### Özel Ayarlar (`createClient`)
