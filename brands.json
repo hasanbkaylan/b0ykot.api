@@ -25,6 +25,42 @@
     "source": "",
     "logo": "https://boykotservisi.com/uploads/brands/albeni-337.webp"
   },
+  "ankaramakarna": {
+    "category": "Gıda & Atıştırmalık",
+    "parent": "",
+    "sub_brands": [],
+    "reason": "Yerli makarna üreticisidir.",
+    "source": "",
+    "sources": [],
+    "logo": "https://boykotservisi.com/uploads/brands/ankara-makarna-973.webp"
+  },
+  "bebeto": {
+    "category": "Gıda & Atıştırmalık",
+    "parent": "",
+    "sub_brands": [],
+    "reason": "Bebeto, Türkiye merkezli Kervan Gıda’ya ait bir şekerleme markasıdır. Bebeto, özellikle yumuşak şekerleme ürünleriyle (jelibonlar) tanınır ve hem yerel hem de uluslararası pazarda faaliyet göstermektedir. Marka, yenilikçi ürün tasarımları ve geniş ürün yelpazesiyle dikkat çeker.",
+    "source": "",
+    "sources": [],
+    "logo": "https://boykotservisi.com/uploads/brands/bebeto-2052.webp"
+  },
+  "beyoglucikolata": {
+    "category": "Gıda & Atıştırmalık",
+    "parent": "Şölen",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": "https://boykotservisi.com/uploads/brands/beyoglu-cikolata-2103.webp"
+  },
+  "biscolata": {
+    "category": "",
+    "parent": "Şölen",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
   "danone": {
     "category": "",
     "parent": "",
@@ -63,6 +99,15 @@
     "sources": [],
     "logo": "https://images.seeklogo.com/logo-png/53/3/halley-logo-png_seeklogo-532804.png"
   },
+  "milango": {
+    "category": "",
+    "parent": "Şölen",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
   "mondelez": {
     "category": "",
     "parent": "",
@@ -75,6 +120,28 @@
       "https://ir.mondelezinternational.com/news-releases/news-release-details/mondelez-international-snackfutures-makes-seed-investment"
     ],
     "logo": "https://boykotservisi.com/uploads/brands/mondelez-387.webp"
+  },
+  "ozmo": {
+    "category": "",
+    "parent": "Şölen",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "solen": {
+    "category": "Gıda & Atıştırmalık",
+    "parent": "",
+    "sub_brands": [
+      "Biscolata",
+      "Ozmo",
+      "Milango"
+    ],
+    "reason": "Şölen, Türkiye'nin önde gelen şeker ve çikolata firmalarından biridir. 1989'da Gaziantep'te kurulan firma, çikolata, bisküvi, kek gibi ürünler sunar. İsmail Çoban şu anda yönetim kurulu başkanlığını yürütmektedir. Şölen, Türkiye'nin yerli bir markasıdır ve en fazla çikolata ihracatı yapan markalardan biridir. 200'den fazla ürünü 100'den fazla ülkeye ihraç etmektedir. Biscolata, Ozmo, Milango gibi markalar da Şölen'e aittir.",
+    "source": "",
+    "sources": [],
+    "logo": "https://boykotservisi.com/uploads/brands/solen-773.webp"
   },
   "ulker": {
     "category": "",
