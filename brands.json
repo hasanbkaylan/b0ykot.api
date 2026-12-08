@@ -7,6 +7,24 @@
     "source": "",
     "logo": "https://boykotservisi.com/uploads/brands/albeni-337.webp"
   },
+  "dido": {
+    "category": "",
+    "parent": "Ülker",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": "https://boykotservisi.com/uploads/brands/dido-378.webp"
+  },
+  "halley": {
+    "category": "Gıda & Atıştırmalık",
+    "parent": "Ülker",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": "https://images.seeklogo.com/logo-png/53/3/halley-logo-png_seeklogo-532804.png"
+  },
   "ulker": {
     "category": "",
     "parent": "",
@@ -14,20 +32,22 @@
       "Albeni",
       "Alpella",
       "Biskrem",
-      "Hanımeller",
-      "Probis",
-      "Rondo",
-      "Metro",
-      "Dido",
-      "Halley",
       "Coco Star",
       "Dankek",
-      "Kekstra"
+      "Dido",
+      "Halley",
+      "Hanımeller",
+      "Kekstra",
+      "Metro",
+      "Probis",
+      "Rondo"
     ],
     "reason": "Yıldız Holding'in ve Ülker dahil bütün alt markalarının boykot listemizde yer almasına ilişkin değerlendirmemiz, aşağıda belirtilen ve kaynaklarıyla birlikte kamuoyunun incelemesine sunduğumuz hususlara dayanmaktadır.\n\nYıldız Holding bünyesindeki Godiva markasına ait bazı çikolata ürünlerinin Silivri’deki tesislerde üretildiği ve işgal altındaki Filistin pazarında satışa sunulduğuna ilişkin kamuya açık bilgiler bulunmaktadır.\n\nAyrıca Godiva’nın İsrail’e yönelik sosyal medya hesabında, “Bir kadeh şarap ve Godiva ile iyi hissedin” ifadelerini içeren bir paylaşım yayımlanmıştır.\n\nBunun yanı sıra, 11 Ekim 2023 tarihinde Yahya Ülker’in Starbucks’ı ziyaret ettiğine ilişkin görüntüler sosyal medyada yayımlanmış ve konu kamuoyunda tartışılmıştır. Bu husus da boykot değerlendirmemizde dikkate alınan gelişmeler arasındadır.\n\nYıldız Holding’in ortakları arasında bulunduğu ŞOK Marketler’de Starbucks markalı ürünlerin satışının gerçekleştirildiği; bu ürünlere yönelik reyon ve kampanya uygulamalarının bulunduğu görülmüştür.\n\n7 Şubat 2024 tarihinde X platformunda #ŞokBoykot etiketiyle ŞOK Marketler’e yönelik boykot çağrıları yapılmıştır. Buna rağmen sonraki dönemlerde de ŞOK Marketler’de Starbucks markalı ürünlerin satışına ve bu ürünlere ilişkin kampanyalara rastlanmıştır.",
     "source": "https://github.com/detectiveboycott-droid/images/blob/main/Ekran%20Resmi%202026-04-02%2023.51.04.png?raw=true",
     "sources": [
-      "https://github.com/detectiveboycott-droid/images/blob/main/Ekran%20Resmi%202026-04-02%2023.51.04.png?raw=true"
+      "https://github.com/detectiveboycott-droid/images/blob/main/Ekran%20Resmi%202026-04-02%2023.51.04.png?raw=true",
+      "https://raw.githubusercontent.com/detectiveboycott-droid/images/refs/heads/main/Ekran%20Resmi%202026-04-02%2023.50.09.png",
+      "https://www.tamar-hst.co.il/product-details/185525/%D7%A9%D7%95%D7%A7%D7%95%D7%9C%D7%93_%D7%9E%D7%A8%D7%99%D7%A8_90_godiva_90_%D7%92%D7%A8%D7%9D"
     ],
     "logo": "https://boykotservisi.com/uploads/brands/ulker-301.webp"
   }
