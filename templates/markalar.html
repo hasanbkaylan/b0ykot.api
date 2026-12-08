@@ -47,28 +47,37 @@
       </div>
     </header>
 
-    <section class="hero-card" style="padding: 20px;">
-      <h1 class="hero-headline" style="font-size: 1.35rem; margin-bottom: 6px;">Marka Kataloğu &amp; Çoklu Düzenleme</h1>
-      <p class="hero-sub" style="margin-bottom: 14px; font-size: 0.9rem;">Eksik kaynak, gerekçe, tür veya logoları düzenleyip sepete ekleyin; tümünü tek bir PR ile gönderin.</p>
+    <section class="hero-card">
+      <h1 class="hero-headline" style="font-size: 1.32rem; margin-bottom: 6px;">Marka Kataloğu &amp; Düzenleme</h1>
+      <p class="hero-sub" style="margin-bottom: 14px; font-size: 0.88rem;">Eksik kaynak, gerekçe, tür veya logoları düzenleyip sepete ekleyin; tümünü tek bir PR ile gönderin.</p>
       <div class="filter-chips">
         <button class="stat-chip chip-neutral active" type="button" data-filter="all">Tümü (<span id="f-all">...</span>)</button>
         <button class="stat-chip chip-boykot" type="button" data-filter="boykot">Boykot (<span id="f-boykot">...</span>)</button>
         <button class="stat-chip chip-degil" type="button" data-filter="boykot_degil">Boykot Değil (<span id="f-degil">...</span>)</button>
-        <button class="stat-chip chip-warn" type="button" data-filter="incomplete">Eksik Bilgili (<span id="f-inc">...</span>)</button>
+        <button class="stat-chip chip-warn" type="button" data-filter="incomplete">Eksik (<span id="f-inc">...</span>)</button>
       </div>
     </section>
 
     <div class="search-row">
       <div class="search-shell">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>
         <input id="cat-search" type="text" placeholder="Marka, üst marka veya tür ara..." autocomplete="off" />
         <button id="cat-clear" class="clear-btn" type="button">✕</button>
       </div>
-      <select id="cat-filter" class="cat-select" aria-label="Türe göre filtrele">
-        <option value="">Tüm Türler</option>
-      </select>
+      <div id="cat-icon-wrap" class="cat-icon-wrap" title="Türe göre filtrele">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </svg>
+        <select id="cat-filter" aria-label="Türe göre filtrele">
+          <option value="">Tüm Türler</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="active-cat-row" class="active-cat-row">
+      <button id="active-cat-pill" class="active-cat-pill" type="button"></button>
     </div>
 
     <div class="results-meta">
@@ -88,6 +97,9 @@
     B0YKOT.init();
 
     const catSelect = document.getElementById("cat-filter");
+    const catIconWrap = document.getElementById("cat-icon-wrap");
+    const activeCatRow = document.getElementById("active-cat-row");
+    const activeCatPill = document.getElementById("active-cat-pill");
     B0YKOT.CATEGORIES.forEach((c) => {
       const opt = document.createElement("option");
       opt.value = c;
@@ -107,7 +119,8 @@
     let rendered = 0;
     const PAGE_SIZE = 60;
 
-    const isIncomplete = (item) => !item.source || !item.reason || !item.category;
+    const isIncomplete = (item) =>
+      !B0YKOT.getItemSources(item).length || (!item.parent && !item.reason) || !item.category;
 
     function updateCounters() {
       const { lookupEntries } = B0YKOT.getData();
@@ -126,28 +139,27 @@
 
       slice.forEach(([key, item]) => {
         const queued = cartMap.get(key);
+        const shown = queued || item;
         const card = document.createElement("div");
         card.className = "brand-card";
-        card.addEventListener("click", () => window.B0YKOT_OPEN_DETAIL(queued || item));
+        card.addEventListener("click", () => window.B0YKOT_OPEN_DETAIL(shown));
 
         const top = document.createElement("div");
         top.className = "brand-card-top";
         const left = document.createElement("div");
         left.className = "brand-card-left";
-        left.appendChild(B0YKOT.createLogoBox(queued || item));
+        left.appendChild(B0YKOT.createLogoBox(shown));
         const nm = document.createElement("span");
         nm.className = "result-name";
-        nm.textContent = (queued || item).name;
+        nm.textContent = shown.name;
         left.appendChild(nm);
 
-        const stVal = (queued || item).status;
         const pill = document.createElement("span");
-        pill.className = `status-pill ${stVal === "boykot" ? "chip-boykot" : "chip-degil"}`;
-        pill.textContent = stVal === "boykot" ? "Boykot" : "Boykot Değil";
+        pill.className = `status-pill ${shown.status === "boykot" ? "chip-boykot" : "chip-degil"}`;
+        pill.textContent = shown.status === "boykot" ? "Boykot" : "Boykot Değil";
         top.append(left, pill);
         card.appendChild(top);
 
-        const shown = queued || item;
         const meta = document.createElement("div");
         meta.className = "brand-sub-meta";
         if (shown.category) {
@@ -161,17 +173,16 @@
           p.className = "micro-chip";
           p.textContent = `Çatı: ${shown.parent}`;
           meta.appendChild(p);
-        }
-        if (!shown.source) {
-          const w = document.createElement("span");
-          w.className = "micro-chip chip-warn";
-          w.textContent = "Kaynak yok";
-          meta.appendChild(w);
-        }
-        if (!shown.reason) {
+        } else if (!shown.reason) {
           const w = document.createElement("span");
           w.className = "micro-chip chip-warn";
           w.textContent = "Neden yok";
+          meta.appendChild(w);
+        }
+        if (!B0YKOT.getItemSources(shown).length) {
+          const w = document.createElement("span");
+          w.className = "micro-chip chip-warn";
+          w.textContent = "Kaynak yok";
           meta.appendChild(w);
         }
         card.appendChild(meta);
@@ -189,7 +200,7 @@
         edBtn.textContent = queued ? "Sepette ✓" : "Düzenle";
         edBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          window.B0YKOT_OPEN_EDITOR(queued || item);
+          window.B0YKOT_OPEN_EDITOR(shown);
         });
 
         acts.append(subText, edBtn);
@@ -213,6 +224,14 @@
       clearBtn.style.display = raw ? "grid" : "none";
       const q = B0YKOT.normalize(raw);
       const selectedCat = catSelect.value;
+
+      catIconWrap.classList.toggle("has-cat", Boolean(selectedCat));
+      if (selectedCat) {
+        activeCatRow.style.display = "flex";
+        activeCatPill.textContent = `Tür: ${selectedCat} ✕`;
+      } else {
+        activeCatRow.style.display = "none";
+      }
 
       let list = lookupEntries;
       if (activeFilter === "boykot") list = list.filter(([, v]) => v.status === "boykot");
@@ -254,6 +273,11 @@
         filterBtns.forEach((x) => x.classList.toggle("active", x.dataset.filter === activeFilter));
         renderCatalog();
       });
+    });
+
+    activeCatPill.addEventListener("click", () => {
+      catSelect.value = "";
+      renderCatalog();
     });
 
     searchInput.addEventListener("input", renderCatalog);
