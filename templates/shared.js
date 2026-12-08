@@ -290,7 +290,7 @@ window.B0YKOT = (() => {
 
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-                <label class="field-label" style="margin-bottom:0;">Kaynak Linkleri (URL)</label>
+                <label id="ed-source-label" class="field-label" style="margin-bottom:0;">Kaynak Linkleri (URL)</label>
                 <button id="ed-add-source" class="small-tonal-btn" type="button" style="padding:4px 10px; font-size:0.74rem;">+ Kaynak Ekle</button>
               </div>
               <div id="ed-sources-list" class="sources-list"></div>
@@ -430,6 +430,7 @@ window.B0YKOT = (() => {
     const edSubs = document.getElementById("ed-subs");
     const edReasonWrap = document.getElementById("ed-reason-wrap");
     const edParentReasonNote = document.getElementById("ed-parent-reason-note");
+    const edSourceLabel = document.getElementById("ed-source-label");
     const edReason = document.getElementById("ed-reason");
     const edSourcesList = document.getElementById("ed-sources-list");
     const edLogo = document.getElementById("ed-logo");
@@ -443,9 +444,11 @@ window.B0YKOT = (() => {
         edReasonWrap.style.display = "none";
         edParentReasonNote.style.display = "block";
         edParentReasonNote.textContent = `Bu marka "${p}" alt markası olduğu için gerekçesi otomatik olarak üst markasına bağlanacaktır.`;
+        edSourceLabel.textContent = "Kaynak Linkleri (İsteğe Bağlı)";
       } else {
         edReasonWrap.style.display = "block";
         edParentReasonNote.style.display = "none";
+        edSourceLabel.textContent = "Kaynak Linkleri (URL)";
       }
     }
 
@@ -847,35 +850,38 @@ window.B0YKOT = (() => {
         body.appendChild(card);
       }
 
+      // Alt markalarda kaynak yoksa bu bölüm gizlenir; yalnızca kaynak varsa veya üst marka değilse gösterilir
       const sources = getItemSources(item);
-      const srcCard = document.createElement("div");
-      srcCard.className = "detail-card";
-      const srcLbl = document.createElement("div");
-      srcLbl.className = "detail-label";
-      srcLbl.textContent = sources.length > 1 ? `Kaynaklar (${sources.length})` : "Kaynak";
-      srcCard.appendChild(srcLbl);
-      if (sources.length > 0) {
-        const row = document.createElement("div");
-        row.className = "source-pills-row";
-        sources.forEach((url, idx) => {
-          if (!/^https?:\/\//i.test(url)) return;
-          const a = document.createElement("a");
-          a.className = "source-pill-link";
-          a.href = url;
-          a.target = "_blank";
-          a.rel = "noopener";
-          a.textContent = `${sources.length > 1 ? `${idx + 1}. ` : ""}${shortUrlLabel(url)} ↗`;
-          row.appendChild(a);
-        });
-        srcCard.appendChild(row);
-      } else {
-        const empty = document.createElement("div");
-        empty.style.fontSize = "0.88rem";
-        empty.style.color = "var(--md-on-surface-variant)";
-        empty.textContent = "Henüz kaynak eklenmemiş.";
-        srcCard.appendChild(empty);
+      if (!item.parent || sources.length > 0) {
+        const srcCard = document.createElement("div");
+        srcCard.className = "detail-card";
+        const srcLbl = document.createElement("div");
+        srcLbl.className = "detail-label";
+        srcLbl.textContent = sources.length > 1 ? `Kaynaklar (${sources.length})` : "Kaynak";
+        srcCard.appendChild(srcLbl);
+        if (sources.length > 0) {
+          const row = document.createElement("div");
+          row.className = "source-pills-row";
+          sources.forEach((url, idx) => {
+            if (!/^https?:\/\//i.test(url)) return;
+            const a = document.createElement("a");
+            a.className = "source-pill-link";
+            a.href = url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = `${sources.length > 1 ? `${idx + 1}. ` : ""}${shortUrlLabel(url)} ↗`;
+            row.appendChild(a);
+          });
+          srcCard.appendChild(row);
+        } else {
+          const empty = document.createElement("div");
+          empty.style.fontSize = "0.88rem";
+          empty.style.color = "var(--md-on-surface-variant)";
+          empty.textContent = "Henüz kaynak eklenmemiş.";
+          srcCard.appendChild(empty);
+        }
+        body.appendChild(srcCard);
       }
-      body.appendChild(srcCard);
 
       const editBtn = document.createElement("button");
       editBtn.className = "primary-cta";
@@ -1139,12 +1145,17 @@ window.B0YKOT = (() => {
             delete metaObj[origKey];
           }
 
+          let targetMap, otherMap;
           if (item.status === "boykot") {
             degilMap.delete(newKey);
             boykotMap.set(newKey, item.name);
+            targetMap = boykotMap;
+            otherMap = degilMap;
           } else {
             boykotMap.delete(newKey);
             degilMap.set(newKey, item.name);
+            targetMap = degilMap;
+            otherMap = boykotMap;
           }
 
           let logoUrl = item.logo || "";
@@ -1164,11 +1175,12 @@ window.B0YKOT = (() => {
             logoUrl = `${SITE_URL}/${item.logoUpload.path}`;
           }
 
+          const cleanSubs = Array.isArray(item.sub_brands) ? item.sub_brands.map((s) => String(s).trim()).filter(Boolean) : [];
           const srcs = getItemSources(item);
           const metaEntry = {
             category: item.category || "",
             parent: item.parent || "",
-            sub_brands: Array.isArray(item.sub_brands) ? item.sub_brands : [],
+            sub_brands: cleanSubs,
             reason: item.parent ? "" : (item.reason || ""),
             source: srcs[0] || "",
             sources: srcs,
@@ -1176,6 +1188,19 @@ window.B0YKOT = (() => {
           };
           if (Object.values(metaEntry).some((v) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))) {
             metaObj[newKey] = metaEntry;
+          }
+
+          // Alt markaları otomatik listeye ve çatı marka bağına ekle
+          for (const subName of cleanSubs) {
+            const sk = normalize(subName);
+            if (!sk || sk === newKey || otherMap.has(sk)) continue;
+            if (!targetMap.has(sk)) targetMap.set(sk, subName);
+            const subMeta = metaObj[sk] || {
+              category: "", parent: "", sub_brands: [], reason: "", source: "", sources: [], logo: ""
+            };
+            if (!subMeta.parent) {
+              metaObj[sk] = { ...subMeta, parent: item.name, reason: "" };
+            }
           }
         }
 
