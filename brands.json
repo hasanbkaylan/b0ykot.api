@@ -25,6 +25,36 @@
     "source": "",
     "logo": "https://boykotservisi.com/uploads/brands/albeni-337.webp"
   },
+  "algida": {
+    "category": "Gıda & Atıştırmalık",
+    "parent": "",
+    "sub_brands": [
+      "Magnum",
+      "Cornetto",
+      "Keyif",
+      "Twister",
+      "Vienetta",
+      "Nogger",
+      "Boom Boom"
+    ],
+    "reason": "Unilever'in en önemli boykot gerekçesi, İsrail’in büyük gıda firmalarından Strauss Group ile olan iş birliğidir. Unilever, Strauss Group’a bağlı dondurma alt kolunda (Strauss Ice Cream) %90 hisseye sahiptir. İşgalcilere besleyip bundan kâr elde eden bu şirket ve bütün ürünleri kesin olarak boykottur.\n\nUnilever'in işgal altındaki topraklardaki faaliyetlerini yürüten alt şirketi Ben&Jerry's 2021 yılında onurlu bir karar alıp işgal topraklarından çekilmek istedi. Ancak Unilever kanlı ticareti için başka bir firma ile anlaşıp ticarete devam etti.\n\nUnilever sadece işgalcilere ürün satmakla kalmıyor, BM kararıyla İTÖ'nün işgalci olduğu kesinleşmiş Batı Şeria topraklarında İsrail adı altında faaliyet yürütüyor. Bu da işgali meşrulaştırıyor.",
+    "source": "https://www.just-food.com/news/israel-unilever-ups-stake-in-ice-cream-maker/",
+    "sources": [
+      "https://www.just-food.com/news/israel-unilever-ups-stake-in-ice-cream-maker/"
+    ],
+    "logo": "https://boykotservisi.com/uploads/brands/algida-21.webp"
+  },
+  "alo": {
+    "category": "Temizlik & Deterjan",
+    "parent": "",
+    "sub_brands": [],
+    "reason": "Alo, Procter & Gamble şirketine ait deterjan markalarından biri. Elde yıkama ve çamaşır makinesi deterjanları mevcuttur. Türkiye'de \"Alo\" olarak tanınan markanın orijinal ismi Tide'dir.\n\nP&G’nin, Tel Aviv'deki Araştırma-Geliştirme Merkezi için yılda 2 milyar dolar kaynak aktardığı raporlarda mevcuttur.\n\nAyrıca İsrail Sözde İnovasyon Otoritesi ile yaptığı anlaşmaya göre, P&G, kendisi ile işbirliği yapan girişim şirketlerine Siyonist örgüt finansmanına erişim konusunda ciddi avantajlar sağlamaktadır.\n\nAynı zamanda P&G, İsrail’in Batı Şeria’da işgal ettiği bölgelerden biri olan Barkan Endüstri Bölgesi’ndeki Avgol şirketinden bebek bezi alarak bu şirketin %43 hasılatını sağlamaktadır.\n\nİTÖ ile derin ekonomik işbirliği içerisine girmek ve örgüte sürekli kaynak aktarmak kesin boykot gerekçesidir.",
+    "source": "https://en.globes.co.il/en/article-spuntech-signs-proctor-gamble-deal-1001240165",
+    "sources": [
+      "https://en.globes.co.il/en/article-spuntech-signs-proctor-gamble-deal-1001240165"
+    ],
+    "logo": "https://boykotservisi.com/uploads/brands/alo-597.webp"
+  },
   "ankaramakarna": {
     "category": "Gıda & Atıştırmalık",
     "parent": "",
@@ -55,6 +85,24 @@
   "biscolata": {
     "category": "",
     "parent": "Şölen",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "boomboom": {
+    "category": "",
+    "parent": "Algida",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "cornetto": {
+    "category": "",
+    "parent": "Algida",
     "sub_brands": [],
     "reason": "",
     "source": "",
@@ -99,6 +147,24 @@
     "sources": [],
     "logo": "https://images.seeklogo.com/logo-png/53/3/halley-logo-png_seeklogo-532804.png"
   },
+  "keyif": {
+    "category": "",
+    "parent": "Algida",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "magnum": {
+    "category": "",
+    "parent": "Algida",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
   "milango": {
     "category": "",
     "parent": "Şölen",
@@ -121,6 +187,15 @@
     ],
     "logo": "https://boykotservisi.com/uploads/brands/mondelez-387.webp"
   },
+  "nogger": {
+    "category": "",
+    "parent": "Algida",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
   "ozmo": {
     "category": "",
     "parent": "Şölen",
@@ -142,6 +217,15 @@
     "source": "",
     "sources": [],
     "logo": "https://boykotservisi.com/uploads/brands/solen-773.webp"
+  },
+  "twister": {
+    "category": "",
+    "parent": "Algida",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
   },
   "ulker": {
     "category": "",
@@ -168,5 +252,14 @@
       "https://www.tamar-hst.co.il/product-details/185525/%D7%A9%D7%95%D7%A7%D7%95%D7%9C%D7%93_%D7%9E%D7%A8%D7%99%D7%A8_90_godiva_90_%D7%92%D7%A8%D7%9D"
     ],
     "logo": "https://boykotservisi.com/uploads/brands/ulker-301.webp"
+  },
+  "vienetta": {
+    "category": "",
+    "parent": "Algida",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
   }
 }
