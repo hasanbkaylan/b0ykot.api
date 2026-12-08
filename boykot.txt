@@ -20,6 +20,7 @@ Ariel
 Armada Skis
 Asics
 Atomic
+Axe
 Aytaç
 Baken Ets
 Balenciaga
@@ -48,6 +49,8 @@ Carte Dor
 Champion
 Cheetos
 Chips Ahoy!
+Cif
+Clear
 Club Social
 Coca-Cola
 CocoStar
@@ -69,13 +72,16 @@ Dido
 Disney
 Dockers
 Doğadan
+Domestos
 Domino's
 Doritos
 Dosenbach
 Dost
 Dostino
 Douwe Egberts
+Dove
 Eastpak
+Elidor
 Erikli
 Eurosoft
 Evian
@@ -98,6 +104,7 @@ Halley
 Hanımeller
 Hayat
 Heinz
+Hellmann's
 Herbalife
 Hobby
 Honey Maid
@@ -126,6 +133,7 @@ Lipton
 Lotus
 Magnum
 Mars
+Max
 McVities
 Mentos
 Merrell
@@ -173,6 +181,7 @@ Probis
 Puma
 Purina
 Reebok
+Rexona
 Rinso
 Rispinos
 Ritz
@@ -223,5 +232,6 @@ Wilson
 Yayla
 Yedigün
 Yokohama
+Yumoş
 Yupo
 Zara
