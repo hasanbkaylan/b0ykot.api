@@ -401,6 +401,26 @@ def main():
             + "\n- ".join(conflict_names)
         )
 
+    # Alt markalara eklenenleri otomatik olarak listeye ve üst marka bağına işle
+    inferred_parent: dict[str, str] = {}
+    for pk, pmeta in list(metadata.items()):
+        if pk in boykot:
+            p_name, target_dict, other_dict, raw_dict = boykot[pk], boykot, boykot_degil, boykot_raw
+        elif pk in boykot_degil:
+            p_name, target_dict, other_dict, raw_dict = boykot_degil[pk], boykot_degil, boykot, degil_raw
+        else:
+            continue
+
+        for sub_name in pmeta.get("sub_brands", []):
+            sk = normalize(sub_name)
+            if not sk or sk == pk or sk in other_dict:
+                continue
+            if sk not in target_dict:
+                target_dict[sk] = sub_name
+                raw_dict[sk] = [sub_name]
+            if not metadata.get(sk, {}).get("parent") and sk not in inferred_parent:
+                inferred_parent[sk] = p_name
+
     boykot_list = sorted(boykot.values(), key=sort_key)
     degil_list = sorted(boykot_degil.values(), key=sort_key)
 
@@ -413,7 +433,7 @@ def main():
     reverse_subs: dict[str, set[str]] = {}
     all_keys = {**{k: (n, "boykot") for k, n in boykot.items()}, **{k: (n, "boykot_degil") for k, n in boykot_degil.items()}}
     for key, (name, _) in all_keys.items():
-        parent_name = metadata.get(key, {}).get("parent", "")
+        parent_name = metadata.get(key, {}).get("parent") or inferred_parent.get(key, "")
         if parent_name:
             pk = normalize(parent_name)
             if pk and pk != key:
@@ -427,7 +447,7 @@ def main():
         auto_subs = reverse_subs.get(key, set())
         merged_subs = sorted(manual_subs | auto_subs, key=sort_key)
         sources = meta_item.get("sources", [])
-        parent = meta_item.get("parent", "")
+        parent = meta_item.get("parent") or inferred_parent.get(key, "")
         reason = "" if parent else meta_item.get("reason", "")
         lookup[key] = {
             "name": name,
