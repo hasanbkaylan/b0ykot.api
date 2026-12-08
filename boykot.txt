@@ -34,6 +34,7 @@ Birşah
 Bisc8
 Biskrem
 Bol-Bol
+Boom Boom
 Bounty
 Brooks
 Burger-King
@@ -112,6 +113,7 @@ Jack Wolfskin
 Karmen
 Kekstra
 Kent
+Keyif
 KFC
 Kind
 Kinder
@@ -157,6 +159,7 @@ Nesquik
 Nestlé
 New Balance
 Nike
+Nogger
 Nutella
 Oando
 Olips
@@ -215,12 +218,14 @@ Triscuit
 Tropicana
 Tuc
 Tursil
+Twister
 Twix
 Ülker
 Under Armour
 Unilever
 UNO
 Vans
+Vienetta
 Vivident
 Wheat Thins
 Wilson
