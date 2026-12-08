@@ -20,44 +20,35 @@
 
 > [!IMPORTANT]
 > **Bu proje Filistin'i desteklemektedir.**
-> Kök dizindeki `boykot.txt` ve `boykotdegil.txt` dosyaları her güncellemede GitHub Actions tarafından otomatik olarak klonlardan arındırılır, sıralanır ve ücretsiz Statik JSON/TXT API olarak yayınlanır.
+> Kök dizindeki `boykot.txt`, `boykotdegil.txt` ve `brands.json` dosyaları her güncellemede GitHub Actions tarafından otomatik olarak doğrulanır, sıralanır ve ücretsiz Statik JSON/TXT API olarak yayınlanır.
+
+---
+
+## Listeleme Kriterleri (Criteria)
+
+Bu API'deki etiketlerin doğrulanabilir olması için her marka aşağıdaki nesnel kriterlere göre değerlendirilir ve **`source` (kaynak URL)** ile **`reason` (gerekçe)** alanlarıyla desteklenir:
+
+### `boykot` (Boykot Listesi) Kriterleri
+Bir markanın `boykot` listesinde yer alması için aşağıdaki koşullardan en az birini taşıması gerekir:
+1. **Doğrudan Sahiplik / Merkez:** İsrail merkezli bir şirkete ait olması veya çoğunluk hissesinin İsrail merkezli bir gruba bağlı bulunması.
+2. **Yatırım ve Ekonomik Bağ:** Çatı/ana şirketinin İsrail'de aktif üretim tesislerine, doğrudan yatırımlara veya işgal altındaki topraklarda ticari faaliyetlere sahip olması.
+3. **Doğrudan Destek Beyanı / Finansman:** İsrail hükümetine, ordusuna veya askeri/ekonomik politikalarına doğrudan maddi, lojistik ya da kurumsal destek verdiğinin kamuya açık kaynaklarla belgelenmiş olması (ve bu çatı şirketlerin alt markaları).
+
+### `boykot_degil` (Alternatif / Boykot Değil Listesi) Kriterleri
+1. Kamuya açık kurumsal sahiplik ve ortaklık kayıtlarına göre yukarıdaki `boykot` kriterlerinden hiçbirine girmeyen yerli veya bağımsız alternatif markalar.
+
+### Doğrulanabilirlik ve Düzeltme Politikası
+- Tüm kayıtlar resmi şirket portföyleri, ortaklık açıklamaları (KAP, yıllık raporlar vb.) ve kamuya açık doğrulanabilir haber kaynakları esas alınarak bilgilendirme amaçlı tutulur.
+- Kaynak sunularak her marka kaydı [Markalar Sayfası](https://hasanbkaylan.github.io/b0ykot.api/markalar.html) veya **Issues / Pull Request** üzerinden güncellenebilir ya da listeden çıkarılabilir.
 
 ---
 
 ## Hızlı Bakış
 
-- **Canlı Arama & Geçmiş:** [hasanbkaylan.github.io/b0ykot.api](https://hasanbkaylan.github.io/b0ykot.api/) üzerinden anında marka arayabilir, **Geçmiş** butonundan tarih tarih eklenen/çıkarılan markaları inceleyebilirsiniz.
+- **Canlı Arama & Marka Kataloğu:** [Ana Sayfa](https://hasanbkaylan.github.io/b0ykot.api/) üzerinden anında marka arayabilir; [Markalar Sayfası](https://hasanbkaylan.github.io/b0ykot.api/markalar.html) üzerinden tür, çatı/alt marka, gerekçe, kaynak ve logoları inceleyip sepet sistemiyle toplu düzenleme önerebilirsiniz.
 - **Resmi npm Paketi (`b0ykot`):** Node 18+ ve tüm modern tarayıcılarda `npm install b0ykot` ile sıfır bağımlılıkla doğrudan kullanabilirsiniz.
 - **Akıllı Sürüm Kontrolü (`/v1/meta.json`):** Uygulamalar açılışta yalnızca ~180 baytlık `meta.json` dosyasını kontrol eder; `hash` değişmemişse tüm listeyi tekrar indirmez.
-- **Sıfır Kurulum & CORS Dostu:** API anahtarı (API Key) ve rate limit olmadan tarayıcıdan, mobil uygulamadan veya backend'den doğrudan çekilebilir.
 - **Hatasız Öncelikli Eşleştirme:** `Nestlé`/`Nestle` gibi yazım farklarını yakalar ve `"Osmanoğlu Damak Tadı"` gibi çok kelimeli ürün adlarında **ilk kelime önceliği** ile yanlış eşleşmeyi önler.
-
----
-
-<details open>
-<summary><b>📦 Resmi npm Paketi (b0ykot)</b></summary>
-
-<br/>
-
-Node.js 18+, React, Next.js, Vite, Chrome eklentileri ve tüm modern tarayıcılarda **sıfır bağımlılıkla** çalışır ([npm sayfası](https://www.npmjs.com/package/b0ykot)):
-
-```bash
-npm install b0ykot
-```
-
-```javascript
-import { check, isBoykot } from "b0ykot";
-
-const sonuc = await check("Osmanoğlu Damak Tadı");
-console.log(sonuc);
-// { matched: true, name: "Osmanoğlu", status: "boykot_degil", isBoykot: false, isBoykotDegil: true, key: "osmanoglu" }
-
-if (await isBoykot("NESTLÉ")) {
-  console.log("Boykot listesinde!");
-}
-```
-
-</details>
 
 ---
 
@@ -71,7 +62,8 @@ if (await isBoykot("NESTLÉ")) {
 | Format | Yol |
 | :--- | :--- |
 | **JSON** *(Sürüm Kontrolü)* | [`/v1/meta.json`](https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json) |
-| **JSON** *(Önerilen Sözlük)* | [`/v1/lookup.json`](https://hasanbkaylan.github.io/b0ykot.api/v1/lookup.json) |
+| **JSON** *(Önerilen Sözlük + Kaynak/Tür)* | [`/v1/lookup.json`](https://hasanbkaylan.github.io/b0ykot.api/v1/lookup.json) |
+| **JSON** *(Detaylı Marka Dizisi)* | [`/v1/brands.json`](https://hasanbkaylan.github.io/b0ykot.api/v1/brands.json) |
 | **JSON** *(Tüm Veri)* | [`/v1/all.json`](https://hasanbkaylan.github.io/b0ykot.api/v1/all.json) |
 | **JSON** *(Geçmiş)* | [`/v1/history.json`](https://hasanbkaylan.github.io/b0ykot.api/v1/history.json) |
 | **JSON** *(Boykot)* | [`/v1/boykot.json`](https://hasanbkaylan.github.io/b0ykot.api/v1/boykot.json) |
@@ -80,6 +72,7 @@ if (await isBoykot("NESTLÉ")) {
 | **TXT** *(Temiz Boykot Değil)* | [`/boykotdegil.txt`](https://hasanbkaylan.github.io/b0ykot.api/boykotdegil.txt) |
 | **TXT** *(Varyasyonlu Boykot)* | [`/v1/boykot-variants.txt`](https://hasanbkaylan.github.io/b0ykot.api/v1/boykot-variants.txt) |
 | **TXT** *(Varyasyonlu Boykot Değil)* | [`/v1/boykotdegil-variants.txt`](https://hasanbkaylan.github.io/b0ykot.api/v1/boykotdegil-variants.txt) |
+| **YAML** *(OpenAPI 3.1)* | [`/openapi.yaml`](https://hasanbkaylan.github.io/b0ykot.api/openapi.yaml) |
 
 </details>
 
@@ -91,69 +84,61 @@ if (await isBoykot("NESTLÉ")) {
 <br/>
 
 > [!TIP]
-> Kendi uygulamanıza (Flutter, React, Next.js, Kotlin, Swift, Python, Chrome Eklentisi vb.) **b0ykot.api** desteğini eklemek veya mevcut entegrasyonu güncellemek için aşağıdaki promptu kopyalayıp yapay zeka asistanınıza (ChatGPT, Claude, Gemini, Cursor vb.) yapıştırın.
+> Kendi uygulamanıza (Flutter, React, Next.js, Kotlin, Swift, Python, Chrome Eklentisi vb.) **b0ykot.api** desteğini eklemek veya mevcut entegrasyonu güncellemek için aşağıdaki promptu kopyalayıp yapay zeka asistanınıza yapıştırın.
 
 ```text
 Projeme "b0ykot.api" açık kaynak boykot marka listesi API'sini entegre et (veya mevcut entegrasyonu aşağıdaki yeni sürüm kontrolü ve öncelikli eşleştirme kurallarına göre güncelle):
 
 0. JS / TypeScript / Node 18+ Kısayolu:
-   - Eğer bu proje JavaScript/TypeScript (React, Next.js, Vite, Chrome Eklentisi, Node 18+) kullanıyorsa, aşağıdaki tüm meta.json sürüm kontrolü, önbellek, normalizasyon ve ilk-kelime öncelikli eşleştirme mantığını sıfırdan yazmak yerine doğrudan resmi sıfır bağımlılıklı npm paketini kullanabilirsin:
+   - Eğer bu proje JavaScript/TypeScript (React, Next.js, Vite, Chrome Eklentisi, Node 18+) kullanıyorsa, doğrudan resmi sıfır bağımlılıklı npm paketini kullanabilirsin:
      npm install b0ykot
      import { check, isBoykot, sync } from "b0ykot";
-   - Diğer dillerde (Flutter/Dart, Kotlin, Swift, Python vb.) aşağıdaki 1-5 adımlarını birebir uygula:
 
 1. Veri Kaynakları (CORS açık, API Key gerektirmez):
    - Sürüm / Manifest (~180 bayt): https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json
    - Hızlı sorgulama sözlüğü: https://hasanbkaylan.github.io/b0ykot.api/v1/lookup.json
-   - Tüm listeler (alternatif): https://hasanbkaylan.github.io/b0ykot.api/v1/all.json
-   - Değişiklik geçmişi (tarih tarih eklenen/çıkarılanlar): https://hasanbkaylan.github.io/b0ykot.api/v1/history.json
+   - Detaylı marka listesi (dizi): https://hasanbkaylan.github.io/b0ykot.api/v1/brands.json
+   - Tüm listeler: https://hasanbkaylan.github.io/b0ykot.api/v1/all.json
+   - Değişiklik geçmişi: https://hasanbkaylan.github.io/b0ykot.api/v1/history.json
 
 2. JSON Yapıları:
    - meta.json formatı:
      {
        "schema_version": 1,
-       "data_version": "2026.11.29.1230",
+       "data_version": "2026.12.08.1230",
        "hash": "9f84c2a1e7b0c123",
-       "updated_at": "2026-11-29T12:30:00+00:00",
-       "counts": { "boykot": 132, "boykot_degil": 71, "total": 203 }
+       "updated_at": "2026-12-08T12:30:00+00:00",
+       "counts": { "boykot": 202, "boykot_degil": 114, "total": 316 }
      }
    - lookup.json formatı:
      {
-       "nestle": { "name": "Nestlé", "status": "boykot" },
-       "caykur": { "name": "Çaykur", "status": "boykot_degil" }
+       "nestle": {
+         "name": "Nestlé",
+         "status": "boykot",
+         "category": "Gıda & Atıştırmalık",
+         "parent": "Nestlé S.A.",
+         "sub_brands": ["Nescafé", "Nesquik"],
+         "reason": "...",
+         "source": "https://...",
+         "logo": "https://..."
+       }
      }
 
 3. Akıllı Sürüm Kontrolü & GitHub Pages Önbelleğini (max-age=600) Aşma Kuralı:
    - Uygulama açıldığında önce SADECE meta.json'ı önbelleksiz çek:
      fetch("https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json?t=" + Date.now(), { cache: "no-store" })
    - meta.schema_version === 1 olduğunu kontrol et.
-   - Cihazda kayıtlı "last_hash" ile meta.hash birebir aynıysa lookup.json'ı TEKRAR İNDİRME, doğrudan cihazdaki önbellekten kullan (sıfır veri, anlık açılış).
-   - Eğer meta.hash farklıysa (veya cihazda kayıtlı veri yoksa) sürüm parametresiyle indir:
+   - Cihazda kayıtlı "last_hash" ile meta.hash birebir aynıysa lookup.json'ı TEKRAR İNDİRME, doğrudan cihazdaki önbellekten kullan.
+   - Eğer meta.hash farklıysa sürüm parametresiyle indir:
      fetch("https://hasanbkaylan.github.io/b0ykot.api/v1/lookup.json?v=" + meta.hash)
-   - Başarılı indirmeden sonra yeni lookup verisini ve meta.hash değerini yerel depolamaya (localStorage / SharedPreferences / SQLite / AsyncStorage) kaydet.
-   - Çevrimdışı durumda veya ağ hatasında yerel önbellekteki son veriyle çalışmaya devam et.
+   - Çevrimdışı durumda yerel önbellekten çalışmaya devam et.
 
-4. Normalizasyon Kuralı:
-   Marka/ürün adını karşılaştırmadan önce şu adımlarla normalize et:
-   - Türkçe/aksanlı karakterleri dönüştür: ç->c, ğ->g, ı->i, İ->i, I->i, ö->o, ş->s, ü->u, é->e
-   - Küçük harfe çevir, Unicode NFKD ile kalan aksanları temizle
-   - Harf ve rakam dışındaki tüm karakterleri (boşluk, tire, kesme işareti vb.) sil: [^a-z0-9]
-   - Örnek: "Burger King" -> "burgerking", "NESTLÉ" -> "nestle", "Domino’s" -> "dominos"
-
-5. Hatalı Eşleşmeyi Önleyen İlk-Kelime Öncelikli Arama Kuralı (ÇOK ÖNEMLİ):
-   Ürün veya marka adında birden fazla kelime varsa ASLA tüm alt kelimeleri kontrol edip "içinde boykot geçiyor" diye yanlış eşleştirme yapma!
-   Örneğin "Osmanoğlu Damak Tadı" ifadesinde "Osmanoğlu" boykot değil, "Damak" boykottur; burada ilk kelime ("Osmanoğlu") eşleştiği için sonuç "boykot_degil" olmalı, sonraki "Damak" kelimesi dikkate alınmamalıdır.
-   Uygulanacak kesin algoritma (findBrand):
-   a) Önce tam eşleşmeye bak: lookup[normalize(text)] varsa hemen döndür.
-   b) Yoksa metni ayırıcılardan (boşluk, tire, eğik çizgi, virgül, nokta, parantez: /[\s\-/,().]+/) kelimelere böl.
-   c) Dış döngü i = 0'dan (ilk kelimeden) son kelimeye; iç döngü ise o konumdan başlayan en uzun kelime öbeğinden (words.length - i) tek kelimeye (1) doğru azalarak ilerlesin:
-      - phraseKey = normalize(words.slice(i, i + len).join(" "))
-      - lookup[phraseKey] bulunduğu ANDA hemen o sonucu döndür ve döngüyü bitir!
-   d) Böylece:
-      - "Osmanoğlu Damak Tadı" -> i=0'da "osmanoglu" bulunur ve döngü biter (Damak'a hiç bakılmaz).
-      - "Burger King Menü" -> i=0, len=2'de "burgerking" bulunur (çok kelimeli marka korunur).
-      - "Kurukahveci Mehmet Efendi 100g" -> i=0, len=3'te "kurukahvecimehmetefendi" bulunur.
-      - Yalnızca ilk kelimede hiçbir sonuç çıkmazsa i=1, 2... şeklinde sonraki kelimelere geçilir.
+4. Normalizasyon & İlk-Kelime Öncelikli Eşleştirme (ÇOK ÖNEMLİ):
+   - Türkçe/aksanlı karakter dönüşümü: ç->c, ğ->g, ı->i, İ->i, I->i, ö->o, ş->s, ü->u, é->e, lowercase, NFKD, [^a-z0-9] temizliği.
+   - "Osmanoğlu Damak Tadı" gibi çok kelimeli ürün adlarında:
+     a) Önce lookup[normalize(text)] tam eşleşmeye bak.
+     b) Yoksa ayırıcılardan (/[\s\-/,().]+/) kelimelere böl.
+     c) i = 0'dan başlayarak en uzun öbekten tek kelimeye (len = words.length - i .. 1) ara; lookup[phraseKey] bulunduğu ANDA hemen o sonucu döndür ve dur! (İlk kelimede sonuç çıkarsa sonraki kelimelere bakılmaz.)
 ```
 
 </details>
@@ -183,7 +168,6 @@ const normalize = (text) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
 
-// İlk kelime öncelikli marka eşleştirme
 const findBrand = (text, lookup) => {
   const fullKey = normalize(text);
   if (fullKey && lookup[fullKey]) return lookup[fullKey];
@@ -198,13 +182,11 @@ const findBrand = (text, lookup) => {
   return null;
 };
 
-// 1. Önce sadece ~180 baytlık meta.json ile sürüm kontrolü yap
 const metaRes = await fetch(`https://hasanbkaylan.github.io/b0ykot.api/v1/meta.json?t=${Date.now()}`, {
   cache: "no-store"
 });
 const meta = await metaRes.json();
 
-// 2. Hash değişmişse lookup.json'ı sürüm parametresiyle indir
 let lookup = JSON.parse(localStorage.getItem("b0ykot_lookup") || "null");
 if (!lookup || localStorage.getItem("b0ykot_hash") !== meta.hash) {
   const res = await fetch(`https://hasanbkaylan.github.io/b0ykot.api/v1/lookup.json?v=${meta.hash}`);
@@ -214,7 +196,6 @@ if (!lookup || localStorage.getItem("b0ykot_hash") !== meta.hash) {
 }
 
 console.log(findBrand("Osmanoğlu Damak Tadı", lookup));
-// { name: "Osmanoğlu", status: "boykot_degil" }  (Damak'a düşmez!)
 ```
 
 <p>
@@ -261,7 +242,6 @@ lookup = requests.get(
 ).json()
 
 print(find_brand("Osmanoğlu Damak Tadı", lookup))
-# {'name': 'Osmanoğlu', 'status': 'boykot_degil'}
 ```
 
 </details>
@@ -273,7 +253,8 @@ print(find_brand("Osmanoğlu Damak Tadı", lookup))
 
 <br/>
 
-- Listeye yeni marka eklemek veya düzeltme bildirmek için [Katkıda Bulunma Rehberi](CONTRIBUTING.md) dosyasını okuyabilir ya da doğrudan [Marka Öneri Formu](https://github.com/hasanbkaylan/b0ykot.api/issues/new/choose) üzerinden talep oluşturabilirsiniz.
+- [Markalar Sayfası](https://hasanbkaylan.github.io/b0ykot.api/markalar.html) üzerinden eksik kaynak, gerekçe, tür veya logo bilgilerini sepete ekleyip tek seferde gönderebilirsiniz.
+- Ayrıntılar için [Katkıda Bulunma Rehberi](CONTRIBUTING.md) dosyasını inceleyebilirsiniz.
 - Geliştirici: **Hasan Berat Kaylan** ([@hasanbkaylan](https://github.com/hasanbkaylan))
 - Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
 
