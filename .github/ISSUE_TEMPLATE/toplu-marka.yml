@@ -1,5 +1,5 @@
-name: Toplu Marka Önerisi
-description: Birden fazla markayı tek seferde önermek için kullanılır (Otomatik PR açılır).
+name: Toplu Marka Önerisi / Düzenleme
+description: Yeni marka eklemek veya mevcut markaların kaynak/neden/tür bilgilerini güncellemek için kullanılır.
 title: "[Toplu Öneri]: "
 labels: ["toplu-öneri"]
 body:
@@ -7,19 +7,16 @@ body:
     id: target
     attributes:
       label: Hedef Liste
-      description: boykot.txt veya boykotdegil.txt (Siteden otomatik doldurulur)
-      placeholder: boykot.txt
+      description: boykot.txt, boykotdegil.txt veya karma (sepetten otomatik doldurulur)
+      placeholder: karma
     validations:
       required: true
 
   - type: textarea
     id: brands
     attributes:
-      label: Eklenecek Markalar
-      description: Her satıra bir marka adı yazın.
-      placeholder: |
-        Marka A
-        Marka B
+      label: Eklenecek Markalar / Değişiklik Paketi
+      description: Sitedeki sepetten otomatik JSON olarak doldurulur veya her satıra bir marka yazılabilir.
     validations:
       required: true
 
@@ -27,6 +24,6 @@ body:
     id: source
     attributes:
       label: Kaynak / Açıklama
-      description: Üretici firma bilgisi veya kaynak linki (isteğe bağlı).
+      description: Doğrulanabilir kaynak linki ve gerekçe.
     validations:
       required: false
