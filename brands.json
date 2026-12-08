@@ -25,6 +25,15 @@
     "source": "",
     "logo": "https://boykotservisi.com/uploads/brands/albeni-337.webp"
   },
+  "algida": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
   "ankaramakarna": {
     "category": "Gıda & Atıştırmalık",
     "parent": "",
@@ -33,6 +42,15 @@
     "source": "",
     "sources": [],
     "logo": "https://boykotservisi.com/uploads/brands/ankara-makarna-973.webp"
+  },
+  "axe": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
   },
   "bebeto": {
     "category": "Gıda & Atıştırmalık",
@@ -55,6 +73,42 @@
   "biscolata": {
     "category": "",
     "parent": "Şölen",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "calve": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "cif": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "clear": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "cornetto": {
+    "category": "",
+    "parent": "Unilever",
     "sub_brands": [],
     "reason": "",
     "source": "",
@@ -90,6 +144,33 @@
     "sources": [],
     "logo": "https://boykotservisi.com/uploads/brands/dido-378.webp"
   },
+  "domestos": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "dove": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "elidor": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
   "halley": {
     "category": "Gıda & Atıştırmalık",
     "parent": "Ülker",
@@ -98,6 +179,51 @@
     "source": "",
     "sources": [],
     "logo": "https://images.seeklogo.com/logo-png/53/3/halley-logo-png_seeklogo-532804.png"
+  },
+  "hellmanns": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "knorr": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "lipton": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "magnum": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "max": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
   },
   "milango": {
     "category": "",
@@ -121,9 +247,45 @@
     ],
     "logo": "https://boykotservisi.com/uploads/brands/mondelez-387.webp"
   },
+  "omo": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
   "ozmo": {
     "category": "",
     "parent": "Şölen",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "rexona": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "rinso": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
+  },
+  "signal": {
+    "category": "",
+    "parent": "Unilever",
     "sub_brands": [],
     "reason": "",
     "source": "",
@@ -168,5 +330,45 @@
       "https://www.tamar-hst.co.il/product-details/185525/%D7%A9%D7%95%D7%A7%D7%95%D7%9C%D7%93_%D7%9E%D7%A8%D7%99%D7%A8_90_godiva_90_%D7%92%D7%A8%D7%9D"
     ],
     "logo": "https://boykotservisi.com/uploads/brands/ulker-301.webp"
+  },
+  "unilever": {
+    "category": "",
+    "parent": "",
+    "sub_brands": [
+      "Algida",
+      "Axe",
+      "Calve",
+      "Cif",
+      "Clear",
+      "Cornetto",
+      "Domestos",
+      "Dove",
+      "Elidor",
+      "Hellmann's",
+      "Knorr",
+      "Lipton",
+      "Magnum",
+      "Max",
+      "Omo",
+      "Rexona",
+      "Rinso",
+      "Signal",
+      "Yumoş"
+    ],
+    "reason": "Unilever PLC, İngiliz sabun üreticisi Lever Brothers ile Hollandalı margarin üreticisi Margarine Unie'nin birleşmesinin ardından 2 Eylül 1929'da kurulan İngiliz çok uluslu hızlı tüketim ürünleri şirketidir. Merkezi Londra'dadır.\n\nUnilever'in en önemli boykot gerekçesi, İsrail’in büyük gıda firmalarından Strauss Group ile olan iş birliğidir. Unilever, Strauss Group’a bağlı dondurma alt kolunda (Strauss Ice Cream) %90 hisseye sahiptir. İşgalcilere besleyip bundan kâr elde eden bu şirket ve bütün ürünleri kesin olarak boykottur.\n\nUnilever'in işgal altındaki topraklardaki faaliyetlerini yürüten alt şirketi Ben&Jerry's 2021 yılında onurlu bir karar alıp işgal topraklarından çekilmek istedi. Ancak Unilever kanlı ticareti için başka bir firma ile anlaşıp ticarete devam etti.\n\nUnilever sadece işgalcilere ürün satmakla kalmıyor, BM kararıyla İTÖ'nün işgalci olduğu kesinleşmiş Batı Şeria topraklarında İsrail adı altında faaliyet yürütüyor. Bu da işgali meşrulaştırıyor.",
+    "source": "https://www.just-food.com/news/israel-unilever-ups-stake-in-ice-cream-maker/",
+    "sources": [
+      "https://www.just-food.com/news/israel-unilever-ups-stake-in-ice-cream-maker/"
+    ],
+    "logo": "https://boykotservisi.com/uploads/brands/unilever-383.webp"
+  },
+  "yumos": {
+    "category": "",
+    "parent": "Unilever",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": ""
   }
 }
