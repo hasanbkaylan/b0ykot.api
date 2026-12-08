@@ -6,6 +6,7 @@ on:
     paths:
       - "boykot.txt"
       - "boykotdegil.txt"
+      - "brands.json"
       - ".github/workflows/sync-prs.yml"
       - "scripts/sync_prs.py"
   workflow_dispatch:
