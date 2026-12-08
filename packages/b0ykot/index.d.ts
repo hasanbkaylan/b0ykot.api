@@ -3,6 +3,13 @@ export type BrandStatus = "boykot" | "boykot_degil";
 export interface BrandEntry {
   name: string;
   status: BrandStatus;
+  category?: string;
+  parent?: string;
+  sub_brands?: string[];
+  reason?: string;
+  source?: string;
+  sources?: string[];
+  logo?: string;
 }
 
 export type LookupMap = Record<string, BrandEntry>;
@@ -26,6 +33,13 @@ export interface CheckResult {
   isBoykot: boolean;
   isBoykotDegil: boolean;
   key: string | null;
+  category: string;
+  parent: string;
+  sub_brands: string[];
+  reason: string;
+  source: string;
+  sources: string[];
+  logo: string;
 }
 
 export interface SyncResult {
@@ -74,6 +88,7 @@ export interface BoykotClient {
   isBoykot(text: string): Promise<boolean>;
   getMeta(force?: boolean): Promise<MetaResponse>;
   getLookup(force?: boolean): Promise<LookupMap>;
+  getBrands(force?: boolean): Promise<BrandEntry[]>;
   getHistory(): Promise<HistoryResponse>;
 }
 
@@ -86,4 +101,5 @@ export function check(text: string): Promise<CheckResult>;
 export function isBoykot(text: string): Promise<boolean>;
 export function getMeta(force?: boolean): Promise<MetaResponse>;
 export function getLookup(force?: boolean): Promise<LookupMap>;
+export function getBrands(force?: boolean): Promise<BrandEntry[]>;
 export function getHistory(): Promise<HistoryResponse>;
