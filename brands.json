@@ -1,4 +1,22 @@
 {
+  "7days": {
+    "category": "Gıda & Atıştırmalık",
+    "parent": "Mondelez",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": "https://boykotservisi.com/uploads/brands/7days-358.webp"
+  },
+  "activia": {
+    "category": "",
+    "parent": "Danone",
+    "sub_brands": [],
+    "reason": "",
+    "source": "",
+    "sources": [],
+    "logo": "https://boykotservisi.com/uploads/brands/activa-411.webp"
+  },
   "albeni": {
     "category": "Gıda & Atıştırmalık",
     "parent": "Ülker",
@@ -6,6 +24,26 @@
     "reason": "",
     "source": "",
     "logo": "https://boykotservisi.com/uploads/brands/albeni-337.webp"
+  },
+  "danone": {
+    "category": "",
+    "parent": "",
+    "sub_brands": [
+      "Activia",
+      "Actimel",
+      "Alpro",
+      "Evian",
+      "Aptamil",
+      "Bebelac",
+      "Hayat",
+      "Sırma"
+    ],
+    "reason": "Danone’nin en önemli ortaklığı, İsrail’in büyük gıda firmalarından Strauss Group ile olan iş birliğidir. Danone, Strauss Group’a bağlı süt ürünleri üreten bir alt şirkette (Strauss Dairies/Health) %20 hisseye sahiptir.\n\n2023'te İsrailli bir süt ürünleri girişimi olan Wilk'e 3,5 milyon dolarlık bir yatırım yaptı.\n\nBu tür ticari ilişkilere sahip olan Danone firmasına bağlı markaları satın almaktan kaçınmalı ve bu firmayı boykot etmeliyiz.",
+    "source": "https://web.archive.org/web/20200604165628/https://www.strauss-group.com/partner/partnership_danone/",
+    "sources": [
+      "https://web.archive.org/web/20200604165628/https://www.strauss-group.com/partner/partnership_danone/"
+    ],
+    "logo": "https://boykotservisi.com/uploads/brands/danone-338.webp"
   },
   "dido": {
     "category": "",
@@ -24,6 +62,19 @@
     "source": "",
     "sources": [],
     "logo": "https://images.seeklogo.com/logo-png/53/3/halley-logo-png_seeklogo-532804.png"
+  },
+  "mondelez": {
+    "category": "",
+    "parent": "",
+    "sub_brands": [
+      "7Days"
+    ],
+    "reason": "Mondelez, İTÖ'nün gıda teknolojileri üzerine yoğunlaşan The Kitchen Hub ve Torr girişimlerine yatırımda bulunmuştur. Firma, işgal altındaki topraklarda AR-GE çalışmalarını ve ticari faaliyetlerini aktif olarak sürdürmektedir. Bu durum Mondelez'in alt markası olan 7Days'i kesin boykot hedefi kılmaktadır.",
+    "source": "https://ir.mondelezinternational.com/news-releases/news-release-details/mondelez-international-snackfutures-makes-seed-investment",
+    "sources": [
+      "https://ir.mondelezinternational.com/news-releases/news-release-details/mondelez-international-snackfutures-makes-seed-investment"
+    ],
+    "logo": "https://boykotservisi.com/uploads/brands/mondelez-387.webp"
   },
   "ulker": {
     "category": "",
