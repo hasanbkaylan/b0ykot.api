@@ -126,7 +126,7 @@ window.B0YKOT = (() => {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
     } catch {
-      alert("Tarayıcı hafızası dolu, lütfen önce sepeti gönderin veya görsel boyutunu küçültün.");
+      alert("Tarayıcı hafızası dolu, lütfen önce sepeti gönderin.");
     }
     syncCartBadges();
   }
@@ -171,7 +171,9 @@ window.B0YKOT = (() => {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.remove("open");
-    document.body.style.overflow = "";
+    if (!document.querySelector(".modal-backdrop.open")) {
+      document.body.style.overflow = "";
+    }
     if (id === "cart-modal") {
       const drawer = document.getElementById("token-drawer");
       if (drawer) drawer.classList.remove("open");
@@ -194,6 +196,30 @@ window.B0YKOT = (() => {
       box.textContent = (item.name || "?").slice(0, 2).toUpperCase();
     }
     return box;
+  }
+
+  function getItemSources(item) {
+    const list = [];
+    if (Array.isArray(item.sources)) {
+      item.sources.forEach((s) => {
+        const v = String(s || "").trim();
+        if (v && !list.includes(v)) list.push(v);
+      });
+    }
+    if (item.source) {
+      const v = String(item.source).trim();
+      if (v && !list.includes(v)) list.unshift(v);
+    }
+    return list;
+  }
+
+  function shortUrlLabel(urlStr) {
+    try {
+      const u = new URL(urlStr);
+      return u.hostname.replace(/^www\./, "");
+    } catch {
+      return urlStr;
+    }
   }
 
   function injectSharedModals() {
@@ -239,24 +265,35 @@ window.B0YKOT = (() => {
               </div>
               <div>
                 <label class="field-label" for="ed-parent">Çatı / Üst Marka (varsa)</label>
-                <input id="ed-parent" class="md-input" type="text" placeholder="Örn. Unilever, Nestlé S.A." list="parent-datalist" />
+                <div class="input-with-btn">
+                  <input id="ed-parent" class="md-input" type="text" placeholder="Örn. Unilever, Ülker" list="parent-datalist" />
+                  <button id="ed-pick-parent" class="pick-plus-btn" type="button" title="Mevcut markalardan seç">+</button>
+                </div>
                 <datalist id="parent-datalist"></datalist>
               </div>
             </div>
 
             <div>
               <label class="field-label" for="ed-subs">Alt Markalar (varsa, virgülle ayırın)</label>
-              <input id="ed-subs" class="md-input" type="text" placeholder="Örn. Algida, Magnum, Cornetto" />
+              <div class="input-with-btn">
+                <input id="ed-subs" class="md-input" type="text" placeholder="Örn. Algida, Magnum, Cornetto" />
+                <button id="ed-pick-subs" class="pick-plus-btn" type="button" title="Mevcut markalardan çoklu seç">+</button>
+              </div>
             </div>
 
-            <div>
+            <div id="ed-parent-reason-note" class="parent-inherit-note"></div>
+
+            <div id="ed-reason-wrap">
               <label class="field-label" for="ed-reason">Nedeni / Gerekçe</label>
-              <textarea id="ed-reason" class="md-textarea" placeholder="Neden boykot veya boykot değil? Kısaca açıklayın..."></textarea>
+              <textarea id="ed-reason" class="md-textarea" placeholder="Neden boykot veya boykot değil? Satır boşlukları korunur..."></textarea>
             </div>
 
             <div>
-              <label class="field-label" for="ed-source">Kaynak Linki (URL) *</label>
-              <input id="ed-source" class="md-input" type="url" placeholder="https://..." />
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label class="field-label" style="margin-bottom:0;">Kaynak Linkleri (URL)</label>
+                <button id="ed-add-source" class="small-tonal-btn" type="button" style="padding:4px 10px; font-size:0.74rem;">+ Kaynak Ekle</button>
+              </div>
+              <div id="ed-sources-list" class="sources-list"></div>
             </div>
 
             <div>
@@ -280,6 +317,26 @@ window.B0YKOT = (() => {
             <div id="ed-msg" class="pr-status-card"></div>
 
             <button id="ed-save-cart" class="primary-cta" type="button">Sepete Ekle / Kaydet</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marka Seçici Modalı (Üst / Alt Marka İçin) -->
+      <div id="brand-picker-modal" class="modal-backdrop" role="dialog" aria-modal="true" style="z-index: 110;">
+        <div class="modal-sheet compact">
+          <div class="modal-header">
+            <h2 id="picker-title" class="modal-title">Marka Seç</h2>
+            <button class="close-btn" type="button" data-close="brand-picker-modal">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="search-shell">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input id="picker-search" type="text" placeholder="Listeden marka ara..." autocomplete="off" />
+            </div>
+            <div id="picker-list" class="picker-list"></div>
+            <button id="picker-done" class="primary-cta" type="button" style="display:none;">Seçilenleri Ekle</button>
           </div>
         </div>
       </div>
@@ -371,12 +428,50 @@ window.B0YKOT = (() => {
     const edCat = document.getElementById("ed-cat");
     const edParent = document.getElementById("ed-parent");
     const edSubs = document.getElementById("ed-subs");
+    const edReasonWrap = document.getElementById("ed-reason-wrap");
+    const edParentReasonNote = document.getElementById("ed-parent-reason-note");
     const edReason = document.getElementById("ed-reason");
-    const edSource = document.getElementById("ed-source");
+    const edSourcesList = document.getElementById("ed-sources-list");
     const edLogo = document.getElementById("ed-logo");
     const edLogoPreview = document.getElementById("ed-logo-preview");
     const edLogoFile = document.getElementById("ed-logo-file");
     const edMsg = document.getElementById("ed-msg");
+
+    function toggleParentReasonUI() {
+      const p = edParent.value.trim();
+      if (p) {
+        edReasonWrap.style.display = "none";
+        edParentReasonNote.style.display = "block";
+        edParentReasonNote.textContent = `Bu marka "${p}" alt markası olduğu için gerekçesi otomatik olarak üst markasına bağlanacaktır.`;
+      } else {
+        edReasonWrap.style.display = "block";
+        edParentReasonNote.style.display = "none";
+      }
+    }
+
+    edParent.addEventListener("input", toggleParentReasonUI);
+
+    function addSourceRow(val = "") {
+      const row = document.createElement("div");
+      row.className = "source-input-row";
+      const inp = document.createElement("input");
+      inp.className = "md-input";
+      inp.type = "url";
+      inp.placeholder = "https://...";
+      inp.value = val;
+      const del = document.createElement("button");
+      del.className = "source-del-btn";
+      del.type = "button";
+      del.textContent = "✕";
+      del.addEventListener("click", () => {
+        if (edSourcesList.children.length > 1) row.remove();
+        else inp.value = "";
+      });
+      row.append(inp, del);
+      edSourcesList.appendChild(row);
+    }
+
+    document.getElementById("ed-add-source").addEventListener("click", () => addSourceRow(""));
 
     function setEdStatus(st) {
       edStatus = st;
@@ -448,9 +543,90 @@ window.B0YKOT = (() => {
       reader.readAsDataURL(file);
     });
 
+    // Marka Seçici Modalı (+ butonu için)
+    let pickerMode = "multi";
+    let pickerSelected = new Set();
+    const pickerSearch = document.getElementById("picker-search");
+    const pickerList = document.getElementById("picker-list");
+    const pickerDone = document.getElementById("picker-done");
+
+    function renderPickerList() {
+      const q = normalize(pickerSearch.value);
+      const currentSelfKey = normalize(edName.value);
+      const entries = lookupEntries
+        .filter(([k, v]) => k !== currentSelfKey && (!q || k.includes(q)))
+        .sort(([, a], [, b]) => a.name.localeCompare(b.name, "tr"))
+        .slice(0, 80);
+
+      pickerList.replaceChildren();
+      if (entries.length === 0) {
+        const em = document.createElement("div");
+        em.className = "empty-card";
+        em.textContent = "Eşleşen marka bulunamadı.";
+        pickerList.appendChild(em);
+        return;
+      }
+
+      entries.forEach(([, item]) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        const isSel = pickerSelected.has(item.name);
+        row.className = `picker-row ${isSel ? "selected" : ""}`;
+
+        const left = document.createElement("span");
+        left.style.fontWeight = "650";
+        left.textContent = item.name;
+
+        const right = document.createElement("span");
+        right.className = `status-pill ${item.status === "boykot" ? "chip-boykot" : "chip-degil"}`;
+        right.textContent = isSel ? "Seçildi ✓" : (item.status === "boykot" ? "Boykot" : "Boykot Değil");
+
+        row.append(left, right);
+        row.addEventListener("click", () => {
+          if (pickerMode === "single") {
+            edParent.value = item.name;
+            toggleParentReasonUI();
+            closeModal("brand-picker-modal");
+          } else {
+            if (pickerSelected.has(item.name)) pickerSelected.delete(item.name);
+            else pickerSelected.add(item.name);
+            renderPickerList();
+          }
+        });
+        pickerList.appendChild(row);
+      });
+    }
+
+    pickerSearch.addEventListener("input", renderPickerList);
+    pickerDone.addEventListener("click", () => {
+      edSubs.value = Array.from(pickerSelected).join(", ");
+      closeModal("brand-picker-modal");
+    });
+
+    document.getElementById("ed-pick-parent").addEventListener("click", () => {
+      pickerMode = "single";
+      pickerSelected = new Set(edParent.value.trim() ? [edParent.value.trim()] : []);
+      document.getElementById("picker-title").textContent = "Çatı / Üst Marka Seç";
+      pickerDone.style.display = "none";
+      pickerSearch.value = "";
+      renderPickerList();
+      openModal("brand-picker-modal");
+      pickerSearch.focus();
+    });
+
+    document.getElementById("ed-pick-subs").addEventListener("click", () => {
+      pickerMode = "multi";
+      pickerSelected = new Set(edSubs.value.split(",").map((s) => s.trim()).filter(Boolean));
+      document.getElementById("picker-title").textContent = "Alt Markaları Seç";
+      pickerDone.style.display = "inline-flex";
+      pickerSearch.value = "";
+      renderPickerList();
+      openModal("brand-picker-modal");
+      pickerSearch.focus();
+    });
+
     document.getElementById("ed-save-cart").addEventListener("click", () => {
       const name = edName.value.trim();
-      const source = edSource.value.trim();
       edMsg.style.display = "none";
 
       if (!name) {
@@ -459,19 +635,24 @@ window.B0YKOT = (() => {
         edMsg.textContent = "Lütfen marka adını yazın.";
         return;
       }
-      if (source && !/^https?:\/\//i.test(source)) {
-        edMsg.className = "pr-status-card chip-boykot";
-        edMsg.style.display = "block";
-        edMsg.textContent = "Kaynak linki http:// veya https:// ile başlamalıdır.";
-        return;
+
+      const sources = [];
+      for (const inp of edSourcesList.querySelectorAll("input")) {
+        const val = inp.value.trim();
+        if (!val) continue;
+        if (!/^https?:\/\//i.test(val)) {
+          edMsg.className = "pr-status-card chip-boykot";
+          edMsg.style.display = "block";
+          edMsg.textContent = `Geçersiz kaynak linki (${val}). http:// veya https:// ile başlamalıdır.`;
+          return;
+        }
+        if (!sources.includes(val)) sources.push(val);
       }
 
-      const subs = edSubs.value
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
+      const parent = edParent.value.trim();
+      const subs = edSubs.value.split(",").map((s) => s.trim()).filter(Boolean);
       const finalKey = normalize(name);
+
       if (edLogoUpload) {
         edLogoUpload.path = `assets/logos/${finalKey}.png`;
         edLogo.value = `${SITE_URL}/assets/logos/${finalKey}.png`;
@@ -482,10 +663,11 @@ window.B0YKOT = (() => {
         name,
         status: edStatus,
         category: edCat.value,
-        parent: edParent.value.trim(),
+        parent,
         sub_brands: subs,
-        reason: edReason.value.trim(),
-        source,
+        reason: parent ? "" : edReason.value.trim(),
+        source: sources[0] || "",
+        sources,
         logo: edLogo.value.trim(),
         logoUpload: edLogoUpload
       });
@@ -498,6 +680,8 @@ window.B0YKOT = (() => {
       edMsg.style.display = "none";
       edLogoFile.value = "";
       edLogoUpload = null;
+      edSourcesList.replaceChildren();
+
       const dl = document.getElementById("parent-datalist");
       if (dl && dl.children.length === 0) {
         ["Unilever", "Nestlé S.A.", "PepsiCo", "The Coca-Cola Company", "Mondelēz International", "Yıldız Holding / pladis", "Mars", "Ferrero", "Procter & Gamble", "Eti Gıda", "Konya Şeker / Torku", "Sütaş", "BİM"].forEach((p) => {
@@ -516,7 +700,9 @@ window.B0YKOT = (() => {
         edParent.value = existingItem.parent || "";
         edSubs.value = Array.isArray(existingItem.sub_brands) ? existingItem.sub_brands.join(", ") : "";
         edReason.value = existingItem.reason || "";
-        edSource.value = existingItem.source || "";
+        const srcs = getItemSources(existingItem);
+        if (srcs.length > 0) srcs.forEach((s) => addSourceRow(s));
+        else addSourceRow("");
         edLogo.value = existingItem.logo || "";
         edLogoUpload = existingItem.logoUpload || null;
       } else {
@@ -528,9 +714,10 @@ window.B0YKOT = (() => {
         edParent.value = "";
         edSubs.value = "";
         edReason.value = "";
-        edSource.value = "";
+        addSourceRow("");
         edLogo.value = "";
       }
+      toggleParentReasonUI();
       refreshLogoPreview();
       openModal("editor-modal");
     };
@@ -557,37 +744,138 @@ window.B0YKOT = (() => {
       hero.appendChild(titleWrap);
       body.appendChild(hero);
 
-      const addInfo = (label, text, isLink = false) => {
+      if (item.category) {
         const card = document.createElement("div");
         card.className = "detail-card";
         const lbl = document.createElement("div");
         lbl.className = "detail-label";
-        lbl.textContent = label;
+        lbl.textContent = "Tür / Kategori";
+        const val = document.createElement("div");
+        val.style.fontSize = "0.92rem";
+        val.style.fontWeight = "650";
+        val.textContent = item.category;
+        card.append(lbl, val);
+        body.appendChild(card);
+      }
+
+      if (item.parent) {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        const lbl = document.createElement("div");
+        lbl.className = "detail-label";
+        lbl.textContent = "Çatı / Üst Marka";
         card.appendChild(lbl);
-        if (isLink && /^https?:\/\//i.test(text)) {
-          const a = document.createElement("a");
-          a.href = text;
-          a.target = "_blank";
-          a.rel = "noopener";
-          a.style.color = "var(--md-primary)";
-          a.style.fontWeight = "650";
-          a.style.wordBreak = "break-all";
-          a.textContent = text + " ↗";
-          card.appendChild(a);
+
+        const parentEntry = lookupMap[normalize(item.parent)];
+        const row = document.createElement("div");
+        row.className = "clickable-chip-list";
+        if (parentEntry) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `brand-link-chip ${parentEntry.status === "boykot" ? "chip-boykot" : "chip-degil"}`;
+          btn.textContent = `${parentEntry.name} ↗`;
+          btn.addEventListener("click", () => window.B0YKOT_OPEN_DETAIL(parentEntry));
+          row.appendChild(btn);
         } else {
-          const val = document.createElement("div");
-          val.style.fontSize = "0.94rem";
-          val.textContent = text;
-          card.appendChild(val);
+          const span = document.createElement("span");
+          span.className = "brand-link-chip static";
+          span.textContent = item.parent;
+          row.appendChild(span);
+        }
+
+        const note = document.createElement("div");
+        note.style.fontSize = "0.86rem";
+        note.style.color = "var(--md-on-surface-variant)";
+        note.textContent = `Bu marka "${item.parent}" alt markası olduğu için üst markanın durumunu miras almaktadır.`;
+        card.append(row, note);
+        body.appendChild(card);
+      } else {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        const lbl = document.createElement("div");
+        lbl.className = "detail-label";
+        lbl.textContent = "Nedeni / Açıklama";
+        card.appendChild(lbl);
+
+        const reasonStr = (item.reason || "").trim();
+        const reasonEl = document.createElement("div");
+        reasonEl.className = "reason-text";
+        reasonEl.textContent = reasonStr || "Henüz gerekçe eklenmemiş.";
+        card.appendChild(reasonEl);
+
+        const lineCount = (reasonStr.match(/\n/g) || []).length + 1;
+        if (reasonStr.length > 180 || lineCount > 4) {
+          reasonEl.classList.add("clamped");
+          const toggleBtn = document.createElement("button");
+          toggleBtn.className = "more-btn";
+          toggleBtn.type = "button";
+          toggleBtn.textContent = "Devamını göster";
+          toggleBtn.addEventListener("click", () => {
+            const isClamped = reasonEl.classList.toggle("clamped");
+            toggleBtn.textContent = isClamped ? "Devamını göster" : "Daha az göster";
+          });
+          card.appendChild(toggleBtn);
         }
         body.appendChild(card);
-      };
+      }
 
-      if (item.category) addInfo("Tür / Kategori", item.category);
-      if (item.parent) addInfo("Çatı / Üst Marka", item.parent);
-      if (item.sub_brands && item.sub_brands.length > 0) addInfo("Alt Markalar", item.sub_brands.join(", "));
-      addInfo("Nedeni / Açıklama", item.reason || "Henüz gerekçe eklenmemiş.");
-      addInfo("Kaynak", item.source || "Henüz kaynak eklenmemiş.", Boolean(item.source));
+      if (item.sub_brands && item.sub_brands.length > 0) {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        const lbl = document.createElement("div");
+        lbl.className = "detail-label";
+        lbl.textContent = "Alt Markalar";
+        const list = document.createElement("div");
+        list.className = "clickable-chip-list";
+        item.sub_brands.forEach((subName) => {
+          const found = lookupMap[normalize(subName)];
+          if (found) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `brand-link-chip ${found.status === "boykot" ? "chip-boykot" : "chip-degil"}`;
+            btn.textContent = `${found.name} ↗`;
+            btn.addEventListener("click", () => window.B0YKOT_OPEN_DETAIL(found));
+            list.appendChild(btn);
+          } else {
+            const span = document.createElement("span");
+            span.className = "brand-link-chip static";
+            span.textContent = subName;
+            list.appendChild(span);
+          }
+        });
+        card.append(lbl, list);
+        body.appendChild(card);
+      }
+
+      const sources = getItemSources(item);
+      const srcCard = document.createElement("div");
+      srcCard.className = "detail-card";
+      const srcLbl = document.createElement("div");
+      srcLbl.className = "detail-label";
+      srcLbl.textContent = sources.length > 1 ? `Kaynaklar (${sources.length})` : "Kaynak";
+      srcCard.appendChild(srcLbl);
+      if (sources.length > 0) {
+        const row = document.createElement("div");
+        row.className = "source-pills-row";
+        sources.forEach((url, idx) => {
+          if (!/^https?:\/\//i.test(url)) return;
+          const a = document.createElement("a");
+          a.className = "source-pill-link";
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = `${sources.length > 1 ? `${idx + 1}. ` : ""}${shortUrlLabel(url)} ↗`;
+          row.appendChild(a);
+        });
+        srcCard.appendChild(row);
+      } else {
+        const empty = document.createElement("div");
+        empty.style.fontSize = "0.88rem";
+        empty.style.color = "var(--md-on-surface-variant)";
+        empty.textContent = "Henüz kaynak eklenmemiş.";
+        srcCard.appendChild(empty);
+      }
+      body.appendChild(srcCard);
 
       const editBtn = document.createElement("button");
       editBtn.className = "primary-cta";
@@ -729,10 +1017,11 @@ window.B0YKOT = (() => {
         acts.append(edBtn, delBtn);
         top.append(left, acts);
 
+        const srcs = getItemSources(item);
         const info = document.createElement("div");
         info.style.fontSize = "0.8rem";
         info.style.color = "var(--md-on-surface-variant)";
-        info.textContent = [item.category, item.parent, item.source].filter(Boolean).join(" · ") || "Detay yok";
+        info.textContent = [item.category, item.parent, srcs.length ? `${srcs.length} kaynak` : ""].filter(Boolean).join(" · ") || "Detay yok";
 
         card.append(top, info);
         listEl.appendChild(card);
@@ -875,12 +1164,14 @@ window.B0YKOT = (() => {
             logoUrl = `${SITE_URL}/${item.logoUpload.path}`;
           }
 
+          const srcs = getItemSources(item);
           const metaEntry = {
             category: item.category || "",
             parent: item.parent || "",
             sub_brands: Array.isArray(item.sub_brands) ? item.sub_brands : [],
-            reason: item.reason || "",
-            source: item.source || "",
+            reason: item.parent ? "" : (item.reason || ""),
+            source: srcs[0] || "",
+            sources: srcs,
             logo: logoUrl
           };
           if (Object.values(metaEntry).some((v) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))) {
@@ -933,7 +1224,10 @@ window.B0YKOT = (() => {
           `**Değişiklik Sayısı:** ${cart.length}`,
           "",
           "### Değişiklikler",
-          ...cart.map((c) => `- **${c.name}** (\`${c.status}\`)${c.source ? ` — [Kaynak](${c.source})` : ""}`),
+          ...cart.map((c) => {
+            const srcs = getItemSources(c);
+            return `- **${c.name}** (\`${c.status}\`)${srcs.length ? ` — ${srcs.map((u, i) => `[Kaynak ${i + 1}](${u})`).join(", ")}` : ""}`;
+          }),
           ...(note ? ["", "### Açıklama", note] : [])
         ].join("\n");
 
@@ -989,6 +1283,7 @@ window.B0YKOT = (() => {
     CATEGORIES,
     normalize,
     findBrand,
+    getItemSources,
     createLogoBox,
     openModal,
     closeModal,
