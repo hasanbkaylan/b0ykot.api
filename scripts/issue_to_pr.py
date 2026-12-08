@@ -98,20 +98,23 @@ def main():
             if status == "boykot":
                 degil_map.pop(new_key, None)
                 boykot_map[new_key] = name
+                target_map, other_map = boykot_map, degil_map
             else:
                 boykot_map.pop(new_key, None)
                 degil_map[new_key] = name
+                target_map, other_map = degil_map, boykot_map
 
             subs = item.get("sub_brands") or []
             if isinstance(subs, str):
                 subs = [s.strip() for s in subs.split(",") if s.strip()]
+            clean_subs = [str(s).strip() for s in subs if str(s).strip()]
 
             parent = str(item.get("parent", "")).strip()
             sources = normalize_sources(item)
             meta_entry = {
                 "category": str(item.get("category", "")).strip(),
                 "parent": parent,
-                "sub_brands": [str(s).strip() for s in subs if str(s).strip()],
+                "sub_brands": clean_subs,
                 "reason": "" if parent else str(item.get("reason", "")).strip(),
                 "source": sources[0] if sources else "",
                 "sources": sources,
@@ -119,6 +122,28 @@ def main():
             }
             if any(meta_entry.values()):
                 meta_map[new_key] = meta_entry
+
+            # Alt markaları otomatik olarak listeye ve üst marka bağına ekle
+            for sub_name in clean_subs:
+                sk = normalize(sub_name)
+                if not sk or sk == new_key or sk in other_map:
+                    continue
+                if sk not in target_map:
+                    target_map[sk] = sub_name
+                sub_meta = dict(meta_map.get(sk) or {
+                    "category": "",
+                    "parent": "",
+                    "sub_brands": [],
+                    "reason": "",
+                    "source": "",
+                    "sources": [],
+                    "logo": "",
+                })
+                if not sub_meta.get("parent"):
+                    sub_meta["parent"] = name
+                    sub_meta["reason"] = ""
+                    meta_map[sk] = sub_meta
+
             summary_lines.append(f"- **{name}** (`{status}`)")
     else:
         if target_raw not in ("boykot.txt", "boykotdegil.txt"):
