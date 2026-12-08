@@ -22,7 +22,6 @@ SITE_URL = "https://hasanbkaylan.github.io/b0ykot.api"
 
 
 def normalize(text: str) -> str:
-    """Marka adını aksansız, boşluksuz ve küçük harfli standart anahtara çevirir."""
     text = text.translate(TR_ASCII_MAP).replace("I", "i").lower()
     text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c))
@@ -50,8 +49,38 @@ def load_brands(filename: str) -> dict[str, list[str]]:
         return parse_lines(f.readlines())
 
 
+def load_metadata(filename: str = "brands.json") -> dict[str, dict]:
+    if not os.path.exists(filename):
+        return {}
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if not isinstance(raw, dict):
+            return {}
+        cleaned: dict[str, dict] = {}
+        for k, v in raw.items():
+            if not isinstance(v, dict):
+                continue
+            nk = normalize(k) or normalize(v.get("name", ""))
+            if not nk:
+                continue
+            subs = v.get("sub_brands") or []
+            if isinstance(subs, str):
+                subs = [s.strip() for s in subs.split(",") if s.strip()]
+            cleaned[nk] = {
+                "category": str(v.get("category", "")).strip(),
+                "parent": str(v.get("parent", "")).strip(),
+                "sub_brands": [str(s).strip() for s in subs if str(s).strip()],
+                "reason": str(v.get("reason", "")).strip(),
+                "source": str(v.get("source", "")).strip(),
+                "logo": str(v.get("logo", "")).strip(),
+            }
+        return cleaned
+    except Exception:
+        return {}
+
+
 def pick_preferred_name(names: list[str]) -> str:
-    """Aynı markanın birden fazla yazımı varsa en düzgün/aksanlı olanı seçer."""
     return max(
         names,
         key=lambda s: (
@@ -67,7 +96,6 @@ def sort_key(name: str) -> tuple[str, str]:
 
 
 def generate_variants(name: str) -> list[str]:
-    """Türkçe karakterli, aksansız, tireli, boşluklu ve kesme işaretsiz varyasyonlar üretir."""
     normalized_quote = name.replace("’", "'")
     bases = {
         name,
@@ -97,7 +125,6 @@ def generate_variants(name: str) -> list[str]:
 
 
 def fetch_github_commit_authors() -> dict[str, dict[str, str]]:
-    """GitHub API'den commit hash -> {login, avatar_url} haritasını çeker."""
     repo = os.environ.get("GITHUB_REPOSITORY", "hasanbkaylan/b0ykot.api")
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     url = f"https://api.github.com/repos/{repo}/commits?per_page=100"
@@ -153,7 +180,6 @@ def resolve_author(
     body: str,
     gh_authors: dict[str, dict[str, str]],
 ) -> dict[str, str]:
-    """Commit veya PR sahibinin kullanıcı adı ve avatar URL'sini bulur."""
     candidates = [(commit_hash, author_name, author_email, body)]
 
     if subject.startswith("Merge pull request #"):
@@ -222,7 +248,6 @@ def format_history_message(
     d_added: list[str],
     d_removed: list[str],
 ) -> str:
-    """Teknik Git mesajlarını sitede temiz ve okunaklı Türkçe özetlere çevirir."""
     technical_prefixes = (
         "Merge pull request #",
         "feat(",
@@ -272,7 +297,6 @@ def get_git_brands_at(commit_ref: str, filename: str) -> dict[str, str]:
 
 
 def build_history(limit: int = 40) -> list[dict]:
-    """Git geçmişinden tarih tarih marka ekleme/çıkarma ve yazar bilgilerini oluşturur."""
     updates: list[dict] = []
     gh_authors = fetch_github_commit_authors()
     try:
@@ -328,14 +352,8 @@ def build_history(limit: int = 40) -> list[dict]:
                 "date": commit_date,
                 "message": clean_message,
                 "author": author_info,
-                "boykot": {
-                    "added": b_added,
-                    "removed": b_removed,
-                },
-                "boykot_degil": {
-                    "added": d_added,
-                    "removed": d_removed,
-                },
+                "boykot": {"added": b_added, "removed": b_removed},
+                "boykot_degil": {"added": d_added, "removed": d_removed},
             })
     except Exception:
         return []
@@ -343,9 +361,17 @@ def build_history(limit: int = 40) -> list[dict]:
     return updates
 
 
+def copy_template_with_hash(src: str, dest: str, data_hash: str):
+    content = open(src, "r", encoding="utf-8").read()
+    content = content.replace("__BUILD_HASH__", data_hash)
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
 def main():
     boykot_raw = load_brands("boykot.txt")
     degil_raw = load_brands("boykotdegil.txt")
+    metadata = load_metadata("brands.json")
 
     boykot = {k: pick_preferred_name(v) for k, v in boykot_raw.items()}
     boykot_degil = {k: pick_preferred_name(v) for k, v in degil_raw.items()}
@@ -367,10 +393,43 @@ def main():
     with open("boykotdegil.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(degil_list) + "\n")
 
+    reverse_subs: dict[str, set[str]] = {}
+    all_keys = {**{k: (n, "boykot") for k, n in boykot.items()}, **{k: (n, "boykot_degil") for k, n in boykot_degil.items()}}
+    for key, (name, _) in all_keys.items():
+        parent_name = metadata.get(key, {}).get("parent", "")
+        if parent_name:
+            pk = normalize(parent_name)
+            if pk and pk != key:
+                reverse_subs.setdefault(pk, set()).add(name)
+
+    lookup: dict[str, dict] = {}
+    for key in sorted(all_keys.keys()):
+        name, status = all_keys[key]
+        meta_item = metadata.get(key, {})
+        manual_subs = set(meta_item.get("sub_brands", []))
+        auto_subs = reverse_subs.get(key, set())
+        merged_subs = sorted(manual_subs | auto_subs, key=sort_key)
+        lookup[key] = {
+            "name": name,
+            "status": status,
+            "category": meta_item.get("category", ""),
+            "parent": meta_item.get("parent", ""),
+            "sub_brands": merged_subs,
+            "reason": meta_item.get("reason", ""),
+            "source": meta_item.get("source", ""),
+            "logo": meta_item.get("logo", ""),
+        }
+
+    brands_entries = sorted(lookup.values(), key=lambda item: sort_key(item["name"]))
+
     os.makedirs("dist/v1", exist_ok=True)
 
     shutil.copyfile("boykot.txt", "dist/boykot.txt")
     shutil.copyfile("boykotdegil.txt", "dist/boykotdegil.txt")
+    if os.path.exists("openapi.yaml"):
+        shutil.copyfile("openapi.yaml", "dist/openapi.yaml")
+    if os.path.exists("assets"):
+        shutil.copytree("assets", "dist/assets", dirs_exist_ok=True)
 
     with open("dist/v1/boykot.json", "w", encoding="utf-8") as f:
         json.dump(boykot_list, f, ensure_ascii=False, indent=2)
@@ -378,11 +437,17 @@ def main():
     with open("dist/v1/boykotdegil.json", "w", encoding="utf-8") as f:
         json.dump(degil_list, f, ensure_ascii=False, indent=2)
 
+    with open("dist/v1/lookup.json", "w", encoding="utf-8") as f:
+        json.dump(lookup, f, ensure_ascii=False, indent=2)
+
+    with open("dist/v1/brands.json", "w", encoding="utf-8") as f:
+        json.dump(brands_entries, f, ensure_ascii=False, indent=2)
+
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.isoformat()
     data_version = now_utc.strftime("%Y.%m.%d.%H%M")
 
-    canonical_payload = "\n".join(boykot_list) + "\n---\n" + "\n".join(degil_list)
+    canonical_payload = json.dumps(brands_entries, ensure_ascii=False, sort_keys=True)
     data_hash = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()[:16]
 
     meta_data = {
@@ -400,29 +465,13 @@ def main():
         json.dump(meta_data, f, ensure_ascii=False, indent=2)
 
     all_data = {
-        "schema_version": 1,
-        "data_version": data_version,
-        "hash": data_hash,
-        "updated_at": now_iso,
-        "counts": {
-            "boykot": len(boykot_list),
-            "boykot_degil": len(degil_list),
-            "total": len(boykot_list) + len(degil_list),
-        },
+        **meta_data,
         "boykot": boykot_list,
         "boykot_degil": degil_list,
+        "entries": brands_entries,
     }
     with open("dist/v1/all.json", "w", encoding="utf-8") as f:
         json.dump(all_data, f, ensure_ascii=False, indent=2)
-
-    lookup = {}
-    for key, name in sorted(boykot.items()):
-        lookup[key] = {"name": name, "status": "boykot"}
-    for key, name in sorted(boykot_degil.items()):
-        lookup[key] = {"name": name, "status": "boykot_degil"}
-
-    with open("dist/v1/lookup.json", "w", encoding="utf-8") as f:
-        json.dump(lookup, f, ensure_ascii=False, indent=2)
 
     boykot_variants = sorted(
         {v for names in boykot_raw.values() for name in names for v in generate_variants(name)},
@@ -450,25 +499,34 @@ def main():
     with open("dist/robots.txt", "w", encoding="utf-8") as f:
         f.write(robots_txt)
 
+    today = now_utc.strftime("%Y-%m-%d")
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{SITE_URL}/</loc>
-    <lastmod>{now_utc.strftime("%Y-%m-%d")}</lastmod>
+    <lastmod>{today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/markalar.html</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
 </urlset>
 """
     with open("dist/sitemap.xml", "w", encoding="utf-8") as f:
         f.write(sitemap_xml)
 
-    shutil.copyfile("templates/index.html", "dist/index.html")
+    shutil.copyfile("templates/style.css", "dist/style.css")
+    shutil.copyfile("templates/shared.js", "dist/shared.js")
+    copy_template_with_hash("templates/index.html", "dist/index.html", data_hash)
+    copy_template_with_hash("templates/markalar.html", "dist/markalar.html", data_hash)
 
     print(
-        f"Başarılı! Hash: {data_hash} | Boykot: {len(boykot_list)} ({len(boykot_variants)} varyasyon), "
-        f"Boykot Değil: {len(degil_list)} ({len(degil_variants)} varyasyon), "
-        f"Geçmiş kaydı: {len(history_data['updates'])}"
+        f"Başarılı! Hash: {data_hash} | Boykot: {len(boykot_list)}, "
+        f"Boykot Değil: {len(degil_list)}, Geçmiş: {len(history_data['updates'])}"
     )
 
 
