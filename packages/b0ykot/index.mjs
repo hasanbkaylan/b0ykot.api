@@ -10,9 +10,6 @@ const TR_MAP = {
   "é": "e", "É": "e"
 };
 
-/**
- * Marka/ürün adını Türkçe karakterlerden, aksanlardan ve noktalama işaretlerinden arındırır.
- */
 export function normalize(text) {
   if (typeof text !== "string") return "";
   return text
@@ -23,10 +20,6 @@ export function normalize(text) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-/**
- * İlk-kelime öncelikli (soldan sağa en uzun öbek) marka eşleştirme.
- * Örn: "Osmanoğlu Damak Tadı" -> ilk kelime "Osmanoğlu" bulunduğu anda durur, "Damak"a bakmaz.
- */
 export function findBrand(text, lookup) {
   if (typeof text !== "string" || !lookup || typeof lookup !== "object") return null;
   const trimmed = text.trim();
@@ -68,6 +61,7 @@ export function createClient(options = {}) {
   let cachedMeta = null;
   let cachedHash = null;
   let cachedLookup = null;
+  let cachedBrands = null;
   let lastCheckedAt = 0;
   let inFlightSync = null;
 
@@ -111,10 +105,6 @@ export function createClient(options = {}) {
     return res.json();
   }
 
-  /**
-   * Önce ~180 baytlık meta.json ile hash kontrolü yapar.
-   * Hash değişmemişse lookup.json'ı tekrar indirmez.
-   */
   async function sync(force = false) {
     const now = Date.now();
     if (!force && cachedLookup && ttlMs > 0 && now - lastCheckedAt < ttlMs) {
@@ -149,6 +139,7 @@ export function createClient(options = {}) {
         cachedMeta = meta;
         cachedHash = meta.hash;
         cachedLookup = lookup;
+        cachedBrands = null;
         lastCheckedAt = Date.now();
 
         writeStorage("hash", meta.hash);
@@ -179,16 +170,34 @@ export function createClient(options = {}) {
         status: null,
         isBoykot: false,
         isBoykotDegil: false,
-        key: null
+        key: null,
+        category: "",
+        parent: "",
+        sub_brands: [],
+        reason: "",
+        source: "",
+        sources: [],
+        logo: ""
       };
     }
+    const sources = Array.isArray(match.sources) && match.sources.length
+      ? match.sources
+      : (match.source ? [match.source] : []);
+
     return {
       matched: true,
       name: match.name,
       status: match.status,
       isBoykot: match.status === "boykot",
       isBoykotDegil: match.status === "boykot_degil",
-      key: normalize(match.name)
+      key: normalize(match.name),
+      category: match.category || "",
+      parent: match.parent || "",
+      sub_brands: Array.isArray(match.sub_brands) ? match.sub_brands : [],
+      reason: match.reason || "",
+      source: sources[0] || "",
+      sources,
+      logo: match.logo || ""
     };
   }
 
@@ -214,6 +223,14 @@ export function createClient(options = {}) {
     return lookup;
   }
 
+  async function getBrands(force = false) {
+    if (!force && cachedBrands) return cachedBrands;
+    const meta = await getMeta(force);
+    const brands = await fetchJson(`${baseUrl}/v1/brands.json?v=${encodeURIComponent(meta.hash)}`);
+    cachedBrands = brands;
+    return brands;
+  }
+
   async function getHistory() {
     return fetchJson(`${baseUrl}/v1/history.json?t=${Date.now()}`, {
       cache: "no-store"
@@ -228,6 +245,7 @@ export function createClient(options = {}) {
     isBoykot,
     getMeta,
     getLookup,
+    getBrands,
     getHistory
   };
 }
@@ -239,4 +257,5 @@ export const check = (text) => defaultClient.check(text);
 export const isBoykot = (text) => defaultClient.isBoykot(text);
 export const getMeta = (force = false) => defaultClient.getMeta(force);
 export const getLookup = (force = false) => defaultClient.getLookup(force);
+export const getBrands = (force = false) => defaultClient.getBrands(force);
 export const getHistory = () => defaultClient.getHistory();
