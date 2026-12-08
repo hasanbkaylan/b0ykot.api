@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marka Kataloğu &amp; Düzenleme — b0ykot.api</title>
+  <meta name="description" content="Tüm boykot ve boykot olmayan markaları türlerine, çatı markalarına, gerekçelerine ve kaynaklarına göre inceleyin ve düzenleyin." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://hasanbkaylan.github.io/b0ykot.api/markalar.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%233056d3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%23ffffff'%3Eb0%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&family=Kode+Mono:wght,ROND@400..700,0..100&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=__BUILD_HASH__" />
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="top-bar">
+      <a class="brand-lockup" href="./">
+        <div class="brand-squircle">b0</div>
+        <div class="brand-title">Markalar</div>
+      </a>
+
+      <div class="action-cluster">
+        <a class="tool-btn" href="./" aria-label="Ana Sayfa">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span class="btn-label">Ana Sayfa</span>
+        </a>
+
+        <button id="open-add" class="tool-btn tertiary-tonal" type="button" aria-label="Marka Ekle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+          <span class="btn-label">Ekle</span>
+        </button>
+
+        <button id="open-cart" class="tool-btn primary-tonal" type="button" aria-label="Sepet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+          </svg>
+          <span class="btn-label">Sepet</span>
+          <span class="cart-badge-count" data-cart-count>0</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-card" style="padding: 20px;">
+      <h1 class="hero-headline" style="font-size: 1.35rem; margin-bottom: 6px;">Marka Kataloğu &amp; Çoklu Düzenleme</h1>
+      <p class="hero-sub" style="margin-bottom: 14px; font-size: 0.9rem;">Eksik kaynak, gerekçe, tür veya logoları düzenleyip sepete ekleyin; tümünü tek bir PR ile gönderin.</p>
+      <div class="filter-chips">
+        <button class="stat-chip chip-neutral active" type="button" data-filter="all">Tümü (<span id="f-all">...</span>)</button>
+        <button class="stat-chip chip-boykot" type="button" data-filter="boykot">Boykot (<span id="f-boykot">...</span>)</button>
+        <button class="stat-chip chip-degil" type="button" data-filter="boykot_degil">Boykot Değil (<span id="f-degil">...</span>)</button>
+        <button class="stat-chip chip-warn" type="button" data-filter="incomplete">Eksik Bilgili (<span id="f-inc">...</span>)</button>
+      </div>
+    </section>
+
+    <div class="search-row">
+      <div class="search-shell">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="cat-search" type="text" placeholder="Marka, üst marka veya tür ara..." autocomplete="off" />
+        <button id="cat-clear" class="clear-btn" type="button">✕</button>
+      </div>
+      <select id="cat-filter" class="cat-select" aria-label="Türe göre filtrele">
+        <option value="">Tüm Türler</option>
+      </select>
+    </div>
+
+    <div class="results-meta">
+      <span id="cat-label">Markalar</span>
+      <span id="cat-count">Yükleniyor...</span>
+    </div>
+    <div id="cat-grid" class="results-grid"></div>
+    <button id="cat-more" class="load-more-results-btn" type="button"></button>
+  </div>
+
+  <button id="floating-cart-btn" class="floating-cart" type="button">
+    <span data-floating-label>Sepet</span>
+  </button>
+
+  <script src="./shared.js?v=__BUILD_HASH__"></script>
+  <script>
+    B0YKOT.init();
+
+    const catSelect = document.getElementById("cat-filter");
+    B0YKOT.CATEGORIES.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      catSelect.appendChild(opt);
+    });
+
+    const searchInput = document.getElementById("cat-search");
+    const clearBtn = document.getElementById("cat-clear");
+    const grid = document.getElementById("cat-grid");
+    const countEl = document.getElementById("cat-count");
+    const moreBtn = document.getElementById("cat-more");
+    const filterBtns = document.querySelectorAll(".stat-chip[data-filter]");
+
+    let activeFilter = "all";
+    let filteredList = [];
+    let rendered = 0;
+    const PAGE_SIZE = 60;
+
+    const isIncomplete = (item) => !item.source || !item.reason || !item.category;
+
+    function updateCounters() {
+      const { lookupEntries } = B0YKOT.getData();
+      const b = lookupEntries.filter(([, v]) => v.status === "boykot").length;
+      const d = lookupEntries.length - b;
+      const inc = lookupEntries.filter(([, v]) => isIncomplete(v)).length;
+      document.getElementById("f-all").textContent = lookupEntries.length;
+      document.getElementById("f-boykot").textContent = b;
+      document.getElementById("f-degil").textContent = d;
+      document.getElementById("f-inc").textContent = inc;
+    }
+
+    function appendBatch() {
+      const cartMap = new Map(B0YKOT.getCart().map((x) => [B0YKOT.normalize(x.originalKey || x.name), x]));
+      const slice = filteredList.slice(rendered, rendered + PAGE_SIZE);
+
+      slice.forEach(([key, item]) => {
+        const queued = cartMap.get(key);
+        const card = document.createElement("div");
+        card.className = "brand-card";
+        card.addEventListener("click", () => window.B0YKOT_OPEN_DETAIL(queued || item));
+
+        const top = document.createElement("div");
+        top.className = "brand-card-top";
+        const left = document.createElement("div");
+        left.className = "brand-card-left";
+        left.appendChild(B0YKOT.createLogoBox(queued || item));
+        const nm = document.createElement("span");
+        nm.className = "result-name";
+        nm.textContent = (queued || item).name;
+        left.appendChild(nm);
+
+        const stVal = (queued || item).status;
+        const pill = document.createElement("span");
+        pill.className = `status-pill ${stVal === "boykot" ? "chip-boykot" : "chip-degil"}`;
+        pill.textContent = stVal === "boykot" ? "Boykot" : "Boykot Değil";
+        top.append(left, pill);
+        card.appendChild(top);
+
+        const shown = queued || item;
+        const meta = document.createElement("div");
+        meta.className = "brand-sub-meta";
+        if (shown.category) {
+          const c = document.createElement("span");
+          c.className = "micro-chip";
+          c.textContent = shown.category;
+          meta.appendChild(c);
+        }
+        if (shown.parent) {
+          const p = document.createElement("span");
+          p.className = "micro-chip";
+          p.textContent = `Çatı: ${shown.parent}`;
+          meta.appendChild(p);
+        }
+        if (!shown.source) {
+          const w = document.createElement("span");
+          w.className = "micro-chip chip-warn";
+          w.textContent = "Kaynak yok";
+          meta.appendChild(w);
+        }
+        if (!shown.reason) {
+          const w = document.createElement("span");
+          w.className = "micro-chip chip-warn";
+          w.textContent = "Neden yok";
+          meta.appendChild(w);
+        }
+        card.appendChild(meta);
+
+        const acts = document.createElement("div");
+        acts.className = "brand-card-actions";
+        const subText = document.createElement("span");
+        subText.style.fontSize = "0.75rem";
+        subText.style.color = "var(--md-on-surface-variant)";
+        subText.textContent = shown.sub_brands?.length ? `${shown.sub_brands.length} alt marka` : "";
+
+        const edBtn = document.createElement("button");
+        edBtn.className = `card-edit-btn ${queued ? "chip-degil" : ""}`;
+        edBtn.type = "button";
+        edBtn.textContent = queued ? "Sepette ✓" : "Düzenle";
+        edBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.B0YKOT_OPEN_EDITOR(queued || item);
+        });
+
+        acts.append(subText, edBtn);
+        card.appendChild(acts);
+        grid.appendChild(card);
+      });
+
+      rendered += slice.length;
+      const rem = filteredList.length - rendered;
+      moreBtn.style.display = rem > 0 ? "block" : "none";
+      if (rem > 0) moreBtn.textContent = `Daha Fazla Göster (+${rem} marka)`;
+    }
+
+    moreBtn.addEventListener("click", appendBatch);
+
+    function renderCatalog() {
+      const { lookupEntries, isLookupLoaded } = B0YKOT.getData();
+      if (!isLookupLoaded) return;
+
+      const raw = searchInput.value.trim();
+      clearBtn.style.display = raw ? "grid" : "none";
+      const q = B0YKOT.normalize(raw);
+      const selectedCat = catSelect.value;
+
+      let list = lookupEntries;
+      if (activeFilter === "boykot") list = list.filter(([, v]) => v.status === "boykot");
+      else if (activeFilter === "boykot_degil") list = list.filter(([, v]) => v.status === "boykot_degil");
+      else if (activeFilter === "incomplete") list = list.filter(([, v]) => isIncomplete(v));
+
+      if (selectedCat) {
+        list = list.filter(([, v]) => v.category === selectedCat);
+      }
+
+      if (q) {
+        list = list.filter(([k, v]) =>
+          k.includes(q) ||
+          B0YKOT.normalize(v.parent).includes(q) ||
+          B0YKOT.normalize(v.category).includes(q)
+        );
+      }
+
+      filteredList = list.sort(([, a], [, b]) => a.name.localeCompare(b.name, "tr"));
+      rendered = 0;
+      grid.replaceChildren();
+      countEl.textContent = `${filteredList.length} marka`;
+
+      if (filteredList.length === 0) {
+        moreBtn.style.display = "none";
+        const empty = document.createElement("div");
+        empty.className = "empty-card";
+        empty.textContent = "Bu filtreye uygun marka bulunamadı.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      appendBatch();
+    }
+
+    filterBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        activeFilter = b.dataset.filter;
+        filterBtns.forEach((x) => x.classList.toggle("active", x.dataset.filter === activeFilter));
+        renderCatalog();
+      });
+    });
+
+    searchInput.addEventListener("input", renderCatalog);
+    catSelect.addEventListener("change", renderCatalog);
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderCatalog();
+    });
+
+    document.getElementById("open-add").addEventListener("click", () => window.B0YKOT_OPEN_EDITOR(null));
+    document.getElementById("open-cart").addEventListener("click", () => window.B0YKOT_OPEN_CART());
+    document.getElementById("floating-cart-btn").addEventListener("click", () => window.B0YKOT_OPEN_CART());
+
+    document.addEventListener("b0ykot:cart-updated", renderCatalog);
+    B0YKOT.onReady(() => {
+      updateCounters();
+      renderCatalog();
+    });
+  </script>
+</body>
+</html>
