@@ -1,7 +1,7 @@
 {
   "name": "b0ykot",
-  "version": "1.0.1",
-  "description": "Türkiye'deki markalar için sıfır bağımlılıklı, meta.json hash kontrollü ve ilk-kelime öncelikli boykot kontrol paketi.",
+  "version": "1.1.0",
+  "description": "Türkiye'deki markalar için sıfır bağımlılıklı, meta.json hash kontrollü, kaynaklı ve ilk-kelime öncelikli boykot kontrol paketi.",
   "keywords": [
     "boykot",
     "boycott",
