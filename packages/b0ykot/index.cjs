@@ -63,6 +63,7 @@ function createClient(options = {}) {
   let cachedMeta = null;
   let cachedHash = null;
   let cachedLookup = null;
+  let cachedBrands = null;
   let lastCheckedAt = 0;
   let inFlightSync = null;
 
@@ -140,6 +141,7 @@ function createClient(options = {}) {
         cachedMeta = meta;
         cachedHash = meta.hash;
         cachedLookup = lookup;
+        cachedBrands = null;
         lastCheckedAt = Date.now();
 
         writeStorage("hash", meta.hash);
@@ -170,16 +172,34 @@ function createClient(options = {}) {
         status: null,
         isBoykot: false,
         isBoykotDegil: false,
-        key: null
+        key: null,
+        category: "",
+        parent: "",
+        sub_brands: [],
+        reason: "",
+        source: "",
+        sources: [],
+        logo: ""
       };
     }
+    const sources = Array.isArray(match.sources) && match.sources.length
+      ? match.sources
+      : (match.source ? [match.source] : []);
+
     return {
       matched: true,
       name: match.name,
       status: match.status,
       isBoykot: match.status === "boykot",
       isBoykotDegil: match.status === "boykot_degil",
-      key: normalize(match.name)
+      key: normalize(match.name),
+      category: match.category || "",
+      parent: match.parent || "",
+      sub_brands: Array.isArray(match.sub_brands) ? match.sub_brands : [],
+      reason: match.reason || "",
+      source: sources[0] || "",
+      sources,
+      logo: match.logo || ""
     };
   }
 
@@ -205,6 +225,14 @@ function createClient(options = {}) {
     return lookup;
   }
 
+  async function getBrands(force = false) {
+    if (!force && cachedBrands) return cachedBrands;
+    const meta = await getMeta(force);
+    const brands = await fetchJson(`${baseUrl}/v1/brands.json?v=${encodeURIComponent(meta.hash)}`);
+    cachedBrands = brands;
+    return brands;
+  }
+
   async function getHistory() {
     return fetchJson(`${baseUrl}/v1/history.json?t=${Date.now()}`, {
       cache: "no-store"
@@ -219,6 +247,7 @@ function createClient(options = {}) {
     isBoykot,
     getMeta,
     getLookup,
+    getBrands,
     getHistory
   };
 }
@@ -235,5 +264,6 @@ module.exports = {
   isBoykot: (text) => defaultClient.isBoykot(text),
   getMeta: (force = false) => defaultClient.getMeta(force),
   getLookup: (force = false) => defaultClient.getLookup(force),
+  getBrands: (force = false) => defaultClient.getBrands(force),
   getHistory: () => defaultClient.getHistory()
 };
