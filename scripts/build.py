@@ -49,6 +49,21 @@ def load_brands(filename: str) -> dict[str, list[str]]:
         return parse_lines(f.readlines())
 
 
+def normalize_sources(v: dict) -> list[str]:
+    srcs: list[str] = []
+    raw_list = v.get("sources") or []
+    if isinstance(raw_list, str):
+        raw_list = [raw_list]
+    for s in raw_list:
+        val = str(s).strip()
+        if val and val not in srcs:
+            srcs.append(val)
+    single = str(v.get("source", "")).strip()
+    if single and single not in srcs:
+        srcs.insert(0, single)
+    return srcs
+
+
 def load_metadata(filename: str = "brands.json") -> dict[str, dict]:
     if not os.path.exists(filename):
         return {}
@@ -67,12 +82,14 @@ def load_metadata(filename: str = "brands.json") -> dict[str, dict]:
             subs = v.get("sub_brands") or []
             if isinstance(subs, str):
                 subs = [s.strip() for s in subs.split(",") if s.strip()]
+            sources = normalize_sources(v)
             cleaned[nk] = {
                 "category": str(v.get("category", "")).strip(),
                 "parent": str(v.get("parent", "")).strip(),
                 "sub_brands": [str(s).strip() for s in subs if str(s).strip()],
                 "reason": str(v.get("reason", "")).strip(),
-                "source": str(v.get("source", "")).strip(),
+                "source": sources[0] if sources else "",
+                "sources": sources,
                 "logo": str(v.get("logo", "")).strip(),
             }
         return cleaned
@@ -409,14 +426,18 @@ def main():
         manual_subs = set(meta_item.get("sub_brands", []))
         auto_subs = reverse_subs.get(key, set())
         merged_subs = sorted(manual_subs | auto_subs, key=sort_key)
+        sources = meta_item.get("sources", [])
+        parent = meta_item.get("parent", "")
+        reason = "" if parent else meta_item.get("reason", "")
         lookup[key] = {
             "name": name,
             "status": status,
             "category": meta_item.get("category", ""),
-            "parent": meta_item.get("parent", ""),
+            "parent": parent,
             "sub_brands": merged_subs,
-            "reason": meta_item.get("reason", ""),
-            "source": meta_item.get("source", ""),
+            "reason": reason,
+            "source": sources[0] if sources else "",
+            "sources": sources,
             "logo": meta_item.get("logo", ""),
         }
 
